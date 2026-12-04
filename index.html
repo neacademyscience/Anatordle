@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Trace | NEA Paleontology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Merriweather+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f6f2f3;
+  --ink: #2c2326;
+  --ink-soft: #6b5e62;
+  --line: #e2d8db;
+  --burgundy: #7b1e2e;
+  --board: #7b1e2e;
+  --tile: #ffffff;
+  --tile-ink: #3a1017;
+  --gold: #c49a2c;
+  --gold-soft: #f3e4b8;
+  --trace: #c49a2c;
+  --bad: #b23a48;
+  --fill: #7b1e2e;
+  --serif: "Merriweather", Georgia, "Times New Roman", serif;
+  --sans: "Merriweather Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1a1416; --surface: #251c1f; --ink: #efe8ea; --ink-soft: #b5a7ab; --line: #3b2e32;
+    --burgundy: #d2697a; --board: #5a1622; --tile: #f7f1f2; --gold: #e0b848; --gold-soft: #4a3c17;
+    --trace: #e0b848; --bad: #f08a96;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1416; --surface: #251c1f; --ink: #efe8ea; --ink-soft: #b5a7ab; --line: #3b2e32;
+  --burgundy: #d2697a; --board: #5a1622; --tile: #f7f1f2; --gold: #e0b848; --gold-soft: #4a3c17;
+  --trace: #e0b848; --bad: #f08a96;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px 48px; }
+
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.seal { width: 72px; height: 72px; flex: none; }
+h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.1; margin: 0; color: var(--burgundy); letter-spacing: -0.01em; }
+.sub { margin: 4px 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+.top-actions { display: flex; gap: 8px; }
+.pill { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--ink-soft); font-size: 0.9rem; }
+.pill:hover { border-color: var(--burgundy); color: var(--burgundy); }
+.howto { max-width: 72ch; margin: 14px 0 0; padding: 14px 16px; border-left: 3px solid var(--gold); background: var(--surface); font-size: 0.95rem; }
+.howto p { margin: 0 0 8px; }
+.howto p:last-child { margin-bottom: 0; }
+
+nav.chapters { margin-top: 20px; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.ch-btn { flex: 0 0 auto; background: var(--surface); border: 1px solid transparent; border-radius: 10px; padding: 8px 14px 9px; cursor: pointer; line-height: 1.25; }
+.ch-btn .num { font-family: var(--serif); font-weight: 900; color: var(--burgundy); margin-right: 6px; }
+.ch-btn .ttl { font-size: 0.92rem; }
+.ch-btn[aria-pressed="true"] { background: var(--fill); color: #fff; }
+.ch-btn[aria-pressed="true"] .num { color: #f3e4b8; }
+.grids { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; font-size: 0.92rem; color: var(--ink-soft); }
+.g-btn { min-width: 40px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-family: var(--serif); font-weight: 700; color: var(--ink); position: relative; }
+.g-btn[aria-pressed="true"] { border-color: var(--burgundy); box-shadow: inset 0 0 0 1px var(--burgundy); color: var(--burgundy); }
+.g-btn.done::after { content: ""; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 40px; margin-top: 20px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+.play { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 10px); }
+@media (max-width: 900px) { .play { position: static; max-width: 520px; margin: 0 auto; width: 100%; } }
+
+.current { height: 2.5rem; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 900; font-size: 1.5rem; letter-spacing: 0.08em; color: var(--burgundy); overflow: hidden; white-space: nowrap; }
+.current.empty { font-family: var(--sans); font-weight: 400; font-size: 0.95rem; letter-spacing: 0; color: var(--ink-soft); }
+.current.nopath { color: var(--bad); }
+
+.board-wrap { position: relative; width: min(100%, max(330px, calc(100vh - 190px))); margin: 0 auto; }
+.board-wrap.flash-bad { animation: shake 0.32s; }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.board { position: relative; display: grid; gap: 5px; padding: 11px; background: var(--board); border-radius: 16px; touch-action: none; user-select: none; -webkit-user-select: none; aspect-ratio: 1 / 1; }
+.tile { position: relative; display: flex; align-items: center; justify-content: center; background: var(--tile); border-radius: 8px; font-family: var(--serif); font-weight: 900; font-size: clamp(1rem, 3.4vw, 1.45rem); color: var(--tile-ink); box-shadow: 0 2px 0 rgba(0,0,0,0.22); transition: background-color 0.12s, opacity 0.25s; }
+.tile .l { position: relative; z-index: 3; }
+.tile.on { background: #f5dd96; color: #2a0b10; }
+.tile.faded { opacity: 0.3; }
+.tile.faded.on { opacity: 1; }
+.board.flash-good .tile.fl { background: #e9c55c; color: #2a0b10; }
+.board.flash-old .tile.fl { background: #d9cfd1; }
+.board.flash-bad .tile.fl { background: #e9a3ad; }
+.tile .cnt, .tile .use { position: absolute; z-index: 3; font-family: var(--sans); font-weight: 700; font-size: 0.6rem; line-height: 1; }
+.tile .cnt { top: 3px; left: 4px; color: #7b1e2e; }
+.tile .use { bottom: 3px; right: 4px; color: #8a6a12; }
+svg.trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+svg.trace polyline { opacity: 0.9; fill: none; stroke: var(--trace); stroke-linecap: round; stroke-linejoin: round; }
+
+.controls.idle { visibility: hidden; }
+.pill.total b { font-family: var(--serif); color: var(--burgundy); margin-left: 4px; }
+.pill[aria-pressed="false"] { color: var(--ink-soft); opacity: 0.75; }
+.t-unlock { display: block; margin-top: 4px; font-weight: 600; color: var(--burgundy); }
+.reveal-btn { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.82rem; padding: 2px 8px; margin-left: 4px; }
+.term .acts { display: flex; align-items: center; gap: 2px; flex: none; }
+.bonus { margin-top: 26px; padding-top: 14px; border-top: 2px solid var(--line); }
+.bonus > p { margin: 6px 0 0; font-size: 0.92rem; color: var(--ink-soft); max-width: 62ch; }
+.bwords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bwords span { font-size: 0.82rem; padding: 2px 9px; border-radius: 99px; background: var(--surface); }
+.controls { display: flex; gap: 10px; margin: 12px auto 0; flex-wrap: wrap; align-items: center; justify-content: center; }
+.btn { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 7px 13px; cursor: pointer; font-size: 0.9rem; }
+.btn:hover { border-color: var(--burgundy); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled:hover { border-color: var(--line); }
+.btn.primary { background: var(--fill); border-color: var(--fill); color: #fff; font-weight: 600; }
+.btn[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); }
+
+.toast { min-height: 4.2rem; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface); font-size: 0.93rem; }
+.toast:empty { background: transparent; min-height: 0; padding: 0; }
+.toast .t-name { font-family: var(--serif); font-weight: 700; color: var(--burgundy); display: block; }
+.toast .t-tag { font-size: 0.8rem; color: var(--ink-soft); margin-left: 6px; font-family: var(--sans); font-weight: 400; }
+.toast.bad { color: var(--bad); }
+
+.helpers { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--surface); }
+.helpers h2 { font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin: 0 0 8px; }
+.helper-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.helper-row .btn .pct { font-size: 0.78rem; color: var(--ink-soft); margin-left: 4px; }
+.helper-note { margin: 8px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.panel h2.ttl { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; margin: 0; }
+.score { font-family: var(--serif); font-weight: 700; color: var(--burgundy); }
+.stars { color: var(--gold); letter-spacing: 2px; margin-left: 6px; }
+.progress-txt { font-size: 0.92rem; color: var(--ink-soft); margin-top: 4px; }
+.bar { height: 8px; border-radius: 99px; background: var(--surface); margin-top: 8px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 99px; transition: width 0.35s; }
+.complete { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--gold-soft); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.complete p { margin: 0; font-family: var(--serif); font-weight: 700; }
+
+.group { margin-top: 22px; }
+.group h3 { font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin: 0 0 6px; }
+.terms { list-style: none; margin: 0; padding: 0; }
+.term { padding: 9px 0; border-top: 1px solid var(--line); }
+.term:last-child { border-bottom: 1px solid var(--line); }
+.term .row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.phrase { display: flex; flex-wrap: wrap; align-items: flex-end; row-gap: 6px; }
+.wslots { display: inline-flex; gap: 3px; align-items: flex-end; }
+.slot { width: 0.78rem; height: 1.15rem; border-bottom: 2px solid var(--burgundy); opacity: 0.55; }
+.sep { width: 0.7rem; height: 1.15rem; position: relative; }
+.sep.dash::after { content: ""; position: absolute; left: 2px; right: 2px; top: 0.62rem; height: 2px; background: var(--ink-soft); }
+.wfound { font-family: var(--serif); font-weight: 700; color: var(--burgundy); line-height: 1.15rem; }
+.clue-btn { background: none; border: none; cursor: pointer; color: var(--burgundy); font-size: 0.85rem; padding: 2px 4px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.term .name { font-family: var(--serif); font-weight: 700; color: var(--burgundy); }
+.term .def { margin: 4px 0 0; font-size: 0.88rem; color: var(--ink-soft); max-width: 64ch; }
+.term .def .half { font-size: 0.78rem; font-style: italic; margin-left: 4px; }
+.term.just .name, .term.just .wfound.just { animation: glow 1.2s ease-out; }
+@keyframes glow { 0% { background: var(--gold-soft); } 100% { background: transparent; } }
+
+.review { margin-top: 30px; padding-top: 16px; border-top: 2px solid var(--line); }
+.review p { margin: 6px 0 0; font-size: 0.92rem; color: var(--ink-soft); max-width: 62ch; }
+.chip { font-size: 0.75rem; font-weight: 600; color: var(--ink-soft); margin-left: 8px; white-space: nowrap; }
+.foot { margin-top: 28px; font-size: 0.85rem; color: var(--ink-soft); }
+
+dialog { border: none; border-radius: 16px; padding: 0; max-width: min(760px, 92vw); width: 100%; max-height: 86vh; background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+dialog::backdrop { background: rgba(30, 10, 14, 0.55); }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); }
+.dlg-head h2 { font-family: var(--serif); font-size: 1.2rem; margin: 0; color: var(--burgundy); }
+.dlg-body { padding: 14px 20px 20px; overflow: auto; }
+.dlg-body > p { margin: 0 0 12px; font-size: 0.92rem; color: var(--ink-soft); }
+.bank { columns: 3 180px; column-gap: 24px; margin: 0; padding: 0; list-style: none; }
+.bank li { break-inside: avoid; padding: 3px 0; font-family: var(--serif); font-size: 0.95rem; }
+table.scores { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+table.scores th, table.scores td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+table.scores th.num { text-align: right; }
+table.scores th { font-weight: 600; color: var(--ink-soft); font-size: 0.82rem; }
+table.scores td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.scores tr.chrow td { font-family: var(--serif); font-weight: 700; color: var(--burgundy); padding-top: 14px; }
+table.scores tr.total td { font-family: var(--serif); font-weight: 900; border-bottom: none; padding-top: 12px; }
+.dlg-actions { display: flex; gap: 10px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.copied { font-size: 0.85rem; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="seal" viewBox="0 0 512 512" role="img" aria-label="New England Academy Paleontology seal"><circle cx="256" cy="256" r="252" fill="#8a201a"/>
+<circle cx="256" cy="256" r="181" fill="#ffffff"/>
+<path d="M23.5 273 51.9 242.8 57.5 242.2 29.3 272.4ZM53.8 272.6 57.1 272.5 57.2 276.4 56.7 276.5Q56.7 276.5 56.7 276Q56.7 275.6 56.7 275.6Q56.7 274.4 55.8 273.5Q55 272.7 53.8 272.7ZM53.7 266Q54.9 266 55.7 265.1Q56.6 264.3 56.6 263.1Q56.6 263.1 56.6 262.6Q56.6 262.2 56.6 262.2L57 262.2L57.1 266.1L53.7 266.1ZM23.5 273 30.7 266.2 57.1 266 57.1 272.7 29.4 272.9Q26.8 272.9 25.1 273.2Q23.5 273.5 23.5 273.5ZM24 242.6 51.5 242.4Q53.3 242.4 54.7 242.2Q56 242.1 56.8 241.9Q57.5 241.8 57.5 241.8L57.5 242.2L50 249.1L24 249.3ZM24 238.8 24.4 238.8Q24.4 238.8 24.4 239.3Q24.4 239.7 24.4 239.7Q24.4 240.9 25.3 241.7Q26.1 242.5 27.3 242.6L27.3 242.7L24 242.7ZM24.1 253.1 24 249.2 27.4 249.2 27.4 249.3Q26.2 249.3 25.3 250.1Q24.5 251 24.5 252.2Q24.5 252.2 24.5 252.6Q24.5 253 24.5 253.1Z" fill="#ffffff"/>
+<path d="M27.3 217.4 59.7 223.2 58.5 230.2 26.1 224.4ZM59.9 210.6 62.1 209.9 59.7 223.4 57.7 223ZM44.6 209.7 46.6 210 44.7 220.7 42.7 220.3ZM29.6 204.7 31.6 205 29.3 217.9 27.3 217.6ZM53 205.9 62.1 209.7 60.5 218.8 58.8 216.8Q59.2 214.5 58.6 212.6Q58 210.6 56.6 209.1Q55.1 207.5 52.9 206.4ZM46.5 210 51 210.8 50.9 211.3 50.5 211.2Q48.8 210.9 47.5 211.8Q46.1 212.7 45.8 214.4L45.7 214.4ZM40.3 208.9 44.7 209.7 44 214.1 43.9 214.1Q44.1 212.4 43.2 211Q42.3 209.7 40.6 209.4L40.2 209.4ZM31.5 205 36.8 205.9 36.8 206.4 36.2 206.3Q34.1 205.9 32.6 207Q31.1 208 30.6 210.2L30.5 210.1ZM28.8 204.5 30.1 204.7 28.6 210.3Q28.8 209.3 28.8 208.1Q28.9 207 28.9 206Q28.9 205 28.8 204.5ZM55.1 229.4 58.5 230 57.8 233.7 57.4 233.6Q57.4 233.6 57.4 233.3Q57.5 233 57.5 233Q57.7 231.8 57 230.8Q56.3 229.8 55.1 229.5ZM29.5 224.8 29.5 225Q28.2 224.8 27.2 225.5Q26.2 226.2 26 227.4Q26 227.4 26 227.7Q25.9 228 25.9 228L25.4 227.9L26.1 224.2Z" fill="#ffffff"/>
+<path d="M32.7 191.1 35.5 184 58 184.7 68.3 191.8ZM40.3 168.9 44.9 169.8 64 188.5Q64 188.5 64.7 189Q65.3 189.6 66.3 190.2Q67.3 190.9 68.5 191.4L68.3 191.8L62.7 191L40.1 169.2ZM40.3 168.9 65.4 167.6 75.3 173.9 47.9 175.3ZM47.9 152.3 71 170.8Q71 170.8 71.6 171.4Q72.3 171.9 73.4 172.5Q74.4 173.1 75.5 173.5L75.3 173.9L70.5 173.4L46.7 155.3ZM49.3 157.3Q48.1 156.4 47.2 156.7Q46.2 157 45.9 157.9L45.7 158.3L45.3 158.1L48.9 148.9L49.3 149.1Q49.3 149.1 49.3 149.2Q49.2 149.4 49.2 149.4Q48.8 150.4 49 151.9Q49.1 153.3 50.4 154.3ZM38.8 184 36 191.2Q34.3 191.2 33.2 192Q32.1 192.9 31.7 194Q31.7 194 31.7 194.1Q31.6 194.3 31.6 194.3L31.2 194.1L36.4 180.8L36.8 180.9L36.7 181.3Q36.4 182.2 36.8 183.1Q37.3 184 38.8 184Z" fill="#ffffff"/>
+<path d="M68.2 119.9 94.7 139.4 90.5 145.1 64.1 125.5ZM100.4 128.3 102.8 128.5 94.6 139.5 93 138.3ZM87.2 120.6 88.8 121.8 82.4 130.5 80.8 129.3ZM76 109.4 77.6 110.6 69.8 121.2 68.2 120ZM96.4 121 102.8 128.4 97.3 135.9 96.7 133.3Q98.1 131.4 98.5 129.4Q98.8 127.4 98.2 125.4Q97.6 123.3 96.1 121.4ZM88.7 121.7 92.4 124.4 92.1 124.8 91.8 124.6Q90.4 123.6 88.8 123.8Q87.2 124 86.2 125.4L86.1 125.3ZM83.6 118 87.3 120.7 84.6 124.2 84.6 124.2Q85.6 122.8 85.3 121.2Q85.1 119.6 83.7 118.6L83.4 118.4ZM77.5 110.6 81.9 113.8 81.6 114.2 81.2 113.9Q79.4 112.6 77.6 112.8Q75.8 113.1 74.4 114.8L74.4 114.8ZM75.3 108.9 76.4 109.7 72.6 114Q73.2 113.2 73.7 112.2Q74.3 111.2 74.7 110.3Q75.2 109.4 75.3 108.9ZM87.8 142.9 90.6 145 88.4 148 88 147.7Q88 147.7 88.2 147.5Q88.3 147.2 88.3 147.2Q89.1 146.3 88.9 145Q88.7 143.8 87.7 143.1ZM66.9 127.5 66.8 127.6Q65.8 126.9 64.6 127.1Q63.4 127.3 62.6 128.2Q62.6 128.2 62.5 128.5Q62.3 128.7 62.3 128.7L61.9 128.4L64.1 125.4Z" fill="#ffffff"/>
+<path d="M86.4 96.1 127.8 96.6 132.1 100.4 90.7 100ZM107.1 118.1 109.4 120.6 106.6 123.2 106.2 122.9Q106.2 122.9 106.6 122.6Q106.9 122.3 106.9 122.3Q107.8 121.5 107.8 120.3Q107.8 119.1 107 118.2ZM112 113.6Q112.8 114.5 114 114.5Q115.2 114.6 116 113.8Q116.1 113.8 116.4 113.5Q116.7 113.2 116.7 113.2L117 113.5L114.1 116.2L111.9 113.7ZM86.4 96.1 96.2 96.8 114.2 116.1 109.3 120.7 90.4 100.4Q88.6 98.4 87.3 97.4Q86 96.4 86 96.4ZM109.1 75.9 127.9 96.1Q129.1 97.4 130.1 98.3Q131.1 99.2 131.8 99.6Q132.4 100.1 132.4 100.1L132.1 100.4L121.9 99.5L104.2 80.5ZM111.9 73.3 112.2 73.7Q112.2 73.7 111.9 74Q111.6 74.3 111.6 74.3Q110.7 75.1 110.6 76.2Q110.6 77.4 111.4 78.4L111.3 78.4L109 76ZM101.4 83.1 104.3 80.4 106.6 82.8 106.5 82.9Q105.6 82 104.5 82Q103.3 82 102.4 82.8Q102.4 82.8 102.1 83.1Q101.8 83.4 101.8 83.4Z" fill="#ffffff"/>
+<path d="M160.3 66 164.3 72.7Q164 74.4 162.9 76.8Q161.7 79.2 159.5 81.5Q157.3 83.9 154 85.9Q149.4 88.6 144.9 88.9Q140.5 89.2 136.6 87Q132.7 84.9 130 80.3Q127.3 75.8 127.2 71.4Q127.1 67 129.5 63.1Q131.9 59.3 136.6 56.4Q138.9 55.1 141.1 54.1Q143.4 53.2 145.5 52.6Q147.6 52 149.1 51.9L153.3 58.8L153 59Q150.5 56.7 148.1 56Q145.7 55.2 143.4 55.6Q141 56.1 138.9 57.4Q135.6 59.3 134.3 62.3Q133 65.3 133.6 68.9Q134.2 72.5 136.7 76.6Q139 80.5 141.8 82.7Q144.6 85 147.6 85.3Q150.6 85.6 153.5 83.9Q155 83 156.1 81.7Q157.2 80.4 157.7 78.9Q158.3 77.3 157.9 75.8L154.3 69.6Q153.2 67.8 151.1 69L150.5 69.4L150.2 69L161.6 62.2L161.8 62.6L161.2 63Q159.1 64.2 160.3 66Z" fill="#ffffff"/>
+<path d="M172.1 39.8 183.8 70.6 177.2 73.1 165.5 42.3ZM194.7 64.3 196.4 65.8 183.6 70.6 182.9 68.7ZM195.2 56 196.6 65.7 187.9 69 188.8 66.5Q191 65.7 192.4 64.2Q193.7 62.7 194.3 60.6Q194.9 58.6 194.8 56.1ZM176.1 69.8 177.3 73 173.8 74.3 173.6 73.9Q173.6 73.9 173.9 73.8Q174.2 73.7 174.2 73.7Q175.3 73.2 175.9 72.1Q176.4 71 176 69.8ZM166.9 45.4 166.7 45.5Q166.3 44.4 165.1 43.9Q164 43.4 162.9 43.8Q162.9 43.8 162.6 43.9Q162.3 44 162.3 44L162.1 43.6L165.7 42.2ZM173.2 43.1 172 39.8 175.5 38.5 175.7 39Q175.6 39 175.4 39.1Q175.1 39.2 175.1 39.2Q174 39.6 173.5 40.7Q172.9 41.8 173.3 43Z" fill="#ffffff"/>
+<path d="M210.2 27.7 231.8 57.6 223.6 59.3 209.2 37.1ZM206.3 59.5Q206.1 60.5 206.4 61.1Q206.8 61.7 207.4 61.9Q208.1 62.2 208.6 62.1L209 62L209.1 62.4L199.2 64.4L199.1 63.9Q199.1 63.9 199.4 63.9Q199.6 63.9 199.6 63.9Q200.6 63.6 201.6 62.8Q202.6 61.9 203 60.1ZM210.2 27.7 211.5 33.3 205.6 63 202.2 63.7 208.8 34.3Q208.8 34 209 33.1Q209.2 32.3 209.4 31.3Q209.6 30.2 209.8 29.3Q209.9 28.3 209.8 27.8ZM219.5 48.9 219.9 50.9 206.3 53.6 205.9 51.6ZM221.7 56.4 229.8 54.8Q230.9 56.2 232.1 56.7Q233.4 57.1 234.4 56.9Q234.4 56.9 234.6 56.9Q234.8 56.8 234.8 56.8L234.9 57.3L220.2 60.2L220.1 59.8L220.5 59.7Q221.4 59.5 222 58.6Q222.5 57.7 221.7 56.4Z" fill="#ffffff"/>
+<path d="M240.2 23.4 270.2 51.9 270.8 57.6 240.7 29.2ZM240.4 53.7 240.5 57 236.6 57 236.6 56.6Q236.6 56.6 237 56.6Q237.4 56.6 237.4 56.6Q238.6 56.6 239.5 55.7Q240.3 54.9 240.3 53.7ZM247 53.7Q247 54.9 247.9 55.7Q248.7 56.5 249.9 56.5Q250 56.5 250.4 56.5Q250.8 56.5 250.8 56.5L250.8 57L246.9 57L246.9 53.7ZM240.2 23.4 246.9 30.6 247 57 240.3 57 240.2 29.3Q240.2 26.7 240 25.1Q239.7 23.4 239.7 23.4ZM270.6 24.1 270.6 51.6Q270.7 53.4 270.8 54.7Q270.9 56.1 271.1 56.9Q271.2 57.6 271.2 57.6L270.8 57.6L264 50L263.9 24.1ZM274.3 24.1 274.3 24.5Q274.3 24.5 273.9 24.5Q273.5 24.5 273.5 24.5Q272.3 24.5 271.5 25.4Q270.6 26.2 270.6 27.4L270.4 27.4L270.4 24.1ZM260.1 24.1 264 24.1 264 27.4 263.9 27.4Q263.9 26.2 263 25.4Q262.2 24.6 261 24.6Q261 24.6 260.6 24.6Q260.1 24.6 260.1 24.6Z" fill="#ffffff"/>
+<path d="M302.8 28.9Q308.2 30 311.7 32.8Q315.3 35.5 316.7 39.6Q318.1 43.7 317.1 48.6Q316 53.6 313.1 56.8Q310.2 59.9 305.9 61.1Q301.5 62.2 296.1 61.1L285.1 58.8L285.5 56.8Q286.8 57.1 288.3 57.4Q289.7 57.7 291.1 58Q292.4 58.3 293.5 58.5Q294.6 58.8 295.3 58.9Q295.9 59 295.9 59Q299.2 59.7 302 58.5Q304.7 57.2 306.7 54.3Q308.6 51.4 309.6 47.1Q310.5 42.7 309.8 39.3Q309.2 35.8 307.1 33.6Q305.1 31.4 301.8 30.7Q301.8 30.7 301.1 30.5Q300.5 30.4 299.3 30.2Q298.2 29.9 296.7 29.6Q295.3 29.3 293.8 29Q292.3 28.7 290.9 28.4L291.3 26.5ZM296.5 27.6 289.8 59.8 282.9 58.3 289.6 26.1ZM283.7 55 283 58.4 279.4 57.6 279.5 57.1Q279.5 57.1 279.8 57.2Q280 57.3 280 57.3Q281.2 57.5 282.3 56.8Q283.3 56.2 283.6 55ZM289 29.5 288.9 29.5Q289.1 28.3 288.4 27.3Q287.7 26.2 286.6 26Q286.6 26 286.3 25.9Q286 25.9 286 25.9L286 25.4L289.7 26.2Z" fill="#ffffff"/>
+<path d="M359.5 47.4 358.3 84.3 350.7 80.6 352.9 54.3ZM336.9 70.2Q336.1 70.8 336.1 71.5Q336 72.2 336.3 72.8Q336.7 73.3 337.2 73.6L337.6 73.8L337.3 74.2L328.3 69.7L328.5 69.3Q328.5 69.3 328.7 69.4Q328.9 69.5 328.9 69.5Q329.9 70 331.2 69.9Q332.6 69.8 333.9 68.7ZM359.5 47.4 357.1 52.6 334.2 72.5 331.1 71 354.3 51.7Q354.5 51.5 355.2 51Q355.9 50.4 356.7 49.7Q357.5 49 358.2 48.4Q358.9 47.7 359.1 47.2ZM353.8 69.9 353 71.7 340.5 65.5 341.4 63.7ZM351 77.2 358.4 80.8Q358.3 82.6 359.1 83.7Q359.8 84.8 360.8 85.3Q360.8 85.3 360.9 85.4Q361.1 85.5 361.1 85.5L360.9 85.9L347.5 79.2L347.7 78.8L348.1 79Q348.9 79.4 349.9 79Q350.9 78.7 351 77.2Z" fill="#ffffff"/>
+<path d="M396.5 95.5 392 102.2Q390.1 103 387.8 103.1Q385.6 103.1 383 102.3Q380.4 101.4 377.6 99.3Q373.1 95.8 370.9 91.6Q368.7 87.4 369.1 82.9Q369.5 78.4 372.7 74.1Q375.9 69.9 380.1 68.3Q384.2 66.6 388.9 67.5Q393.6 68.5 398.3 72.1Q401.3 74.3 403.3 76.7Q405.2 79.1 406.1 81.2L401.4 87.6L401 87.4Q402.8 82.9 401.7 79.6Q400.6 76.3 397.5 73.9Q394.5 71.7 391.3 71.5Q388.1 71.4 384.9 73.2Q381.7 75 378.9 78.7Q376.1 82.4 375.2 85.9Q374.3 89.5 375.2 92.5Q376.1 95.5 378.8 97.7Q381.7 99.9 384.4 100.5Q387.1 101 390 99.8Q392.8 98.5 396.2 95.3Z" fill="#ffffff"/>
+<path d="M427.7 98.7 413.3 132.7 407.6 126.5 419.1 102.7ZM398.4 111.8Q397.5 112.1 397.2 112.8Q396.8 113.4 396.9 114Q397.1 114.7 397.5 115.1L397.7 115.4L397.4 115.7L390.6 108.3L390.9 108Q390.9 108 391.1 108.1Q391.2 108.3 391.2 108.3Q392 109.1 393.2 109.5Q394.5 109.9 396.2 109.3ZM427.7 98.7 423.6 102.7 395.1 113 392.8 110.5 421.3 100.9Q421.6 100.8 422.4 100.5Q423.2 100.2 424.2 99.9Q425.2 99.5 426.1 99.1Q427 98.7 427.4 98.4ZM414.3 117.6 412.9 119 403.5 108.8 405 107.4ZM409.1 123.4 414.6 129.5Q414 131.1 414.2 132.4Q414.5 133.7 415.2 134.5Q415.2 134.5 415.4 134.7Q415.5 134.8 415.5 134.8L415.1 135.1L405 124.1L405.4 123.8L405.7 124.1Q406.3 124.8 407.3 124.8Q408.4 124.8 409.1 123.4Z" fill="#ffffff"/>
+<path d="M453.4 134.3Q456.3 139 456.7 143.5Q457.1 148 455.1 151.8Q453.1 155.6 448.8 158.2Q444.5 160.9 440.2 161Q435.9 161 432.1 158.6Q428.3 156.2 425.4 151.5L419.5 142L421.2 140.9Q421.9 142.1 422.7 143.3Q423.4 144.6 424.2 145.8Q424.9 147 425.5 147.9Q426.1 148.9 426.4 149.4Q426.7 150 426.7 150Q428.5 152.9 431.3 154Q434.1 155.2 437.5 154.6Q441 154 444.8 151.7Q448.6 149.4 450.7 146.6Q452.7 143.7 452.9 140.7Q453.2 137.7 451.4 134.8Q451.4 134.8 451 134.3Q450.7 133.7 450.1 132.7Q449.5 131.7 448.7 130.4Q447.9 129.2 447.1 127.9Q446.3 126.6 445.6 125.3L447.3 124.3ZM450 128.8 422 146 418.3 140 446.4 122.8ZM421.3 138.4 418.4 140.2 416.4 137 416.8 136.7Q416.8 136.7 417 137Q417.1 137.2 417.1 137.2Q417.8 138.3 419 138.6Q420.2 138.8 421.2 138.2ZM443.5 124.7 443.4 124.6Q444.5 124 444.7 122.8Q445 121.5 444.4 120.5Q444.4 120.5 444.2 120.3Q444.1 120 444.1 120L444.5 119.7L446.4 122.9Z" fill="#ffffff"/>
+<path d="M471.3 169.9 440.7 181.8 438.1 175.3 468.8 163.3ZM447.1 192.7 445.6 194.5 440.6 181.7 442.5 181ZM460.6 185.5 458.7 186.3 454.8 176.2 456.7 175.5ZM476 182 474.1 182.7 469.4 170.5 471.3 169.8ZM455.4 193.1 445.6 194.6 442.3 186 444.8 186.8Q445.6 189 447.2 190.4Q448.7 191.7 450.7 192.3Q452.8 192.8 455.2 192.7ZM458.8 186.2 454.6 187.9 454.4 187.4 454.8 187.3Q456.4 186.6 457.1 185.2Q457.7 183.7 457.1 182.1L457.2 182.1ZM464.7 183.9 460.5 185.6 458.9 181.4 459 181.4Q459.6 183 461.1 183.6Q462.6 184.3 464.2 183.6L464.5 183.5ZM474.3 182.7 469.2 184.7 469 184.2 469.5 184Q471.5 183.2 472.3 181.6Q473 179.9 472.3 177.8L472.4 177.8ZM476.8 181.7 475.6 182.2 474 176.7Q474.3 177.6 474.9 178.6Q475.4 179.7 476 180.5Q476.5 181.4 476.8 181.7ZM441.4 174.1 438.2 175.4 436.8 171.9 437.2 171.7Q437.2 171.7 437.4 172Q437.5 172.3 437.5 172.3Q437.9 173.4 439 173.9Q440.2 174.4 441.3 174ZM465.6 164.7 465.6 164.6Q466.7 164.1 467.2 163Q467.7 161.8 467.3 160.7Q467.3 160.7 467.1 160.4Q467 160.1 467 160.1L467.5 160L468.8 163.5Z" fill="#ffffff"/>
+<path d="M487.5 229.3 482.5 230.6 456.2 221.1Q456.2 221.1 455.3 220.8Q454.4 220.5 453.2 220.2Q451.9 220 450.8 220.2L450.7 219.7L454.4 217.2ZM452.2 203.2 448.8 203.8 447.9 198.7 448.4 198.6Q448.4 198.6 448.5 199Q448.5 199.3 448.5 199.3Q448.7 200.6 449.7 201.4Q450.6 202.2 452 202.2ZM451.8 205.4Q451.8 205.4 451.7 205.4Q451.7 205.4 451.6 205.4Q450.9 205.5 450.3 206.2Q449.8 206.8 449.9 207.6L450.1 208.3L449.7 208.4L449.1 205.5L451.8 205.1ZM482.4 200.7 482.5 201.2 478.1 203.6 449.2 205.6 448.6 202.4ZM482.5 201.2 460.3 220.7 450.7 219.7 471.3 201.9ZM487.5 229.7 455.3 240 454 232.6 474.8 226.4 487.5 229.3ZM458.4 238 458.6 239Q457.2 239.4 456.6 240.5Q456 241.6 456.3 242.8Q456.3 242.8 456.3 243.2Q456.4 243.6 456.4 243.6L455.9 243.7L455 238.6ZM456.5 231.8 456.6 232.1 454 232.6 453.5 229.8 453.9 229.7 454 230.4Q454.1 231.2 454.9 231.6Q455.6 232 456.3 231.9Q456.4 231.8 456.4 231.8Q456.5 231.8 456.5 231.8Z" fill="#ffffff"/>
+<path d="M487.9 255.8 470.2 264.9 469.7 258.2 488.2 247.7ZM470 265.1 454.8 264.7 455 257.7 470.2 258.1ZM487.5 273.2 487.4 276.9 469 264.6 469.6 262.3ZM484.2 271.2Q484.8 271.6 485.5 271.4Q486.2 271.3 486.7 270.8Q487.1 270.3 487.1 269.6Q487.1 269.6 487.2 269.3Q487.2 269 487.2 269L487.6 269.1L487.3 280.3L486.9 280.2L486.9 279.6Q486.9 278.1 486.1 276.8Q485.3 275.5 484.2 274.8ZM484.6 257.5 484.9 249.5Q486 248.9 486.9 247.7Q487.8 246.4 487.8 244.9L487.8 244.3L488.3 244.3L487.9 259.8L487.4 259.8Q487.4 259.8 487.4 259.5Q487.4 259.2 487.4 259.2Q487.5 258.2 486.5 257.6Q485.6 257 484.6 257.5ZM458.5 257.9 455 257.8 455.1 254.1 455.6 254.1Q455.6 254.1 455.6 254.4Q455.6 254.7 455.6 254.7Q455.5 255.9 456.4 256.8Q457.2 257.7 458.5 257.8ZM458.3 264.7 458.3 264.8Q457 264.8 456.2 265.7Q455.3 266.5 455.2 267.8Q455.2 267.8 455.2 268Q455.2 268.3 455.2 268.3L454.7 268.3L454.8 264.6Z" fill="#ffffff"/>
+<path d="M88.3 365.1 91.4 369.8Q93.7 373.2 94.1 375.9Q94.5 378.7 93.5 380.8Q92.6 383 90.5 384.5Q88.5 386 86.4 386.3Q84.3 386.7 82.3 386.1Q80.3 385.5 78.7 384.2Q77.1 382.9 76.2 381Q75.2 379 75.2 376.6L75.6 376.3Q75.6 376.3 75.9 376.8Q76.2 377.3 76.9 378Q77.6 378.6 78.6 379.2Q79.6 379.7 81 379.9Q82.4 380 84.1 379.4Q84.7 379.2 85.4 378.8Q86.1 378.5 86.6 378.1Q89.1 376.3 89.7 374Q90.3 371.7 88.7 369.3L86.9 366.6Q86.9 366.6 87.2 366.3Q87.6 365.9 87.9 365.5Q88.3 365.1 88.3 365.1ZM88.6 365.6 61.3 384 57.4 378.2 84.7 359.8ZM60.3 376.4 57.4 378.3 55.3 375.2 55.7 374.9Q55.8 375 55.9 375.2Q56.1 375.4 56.1 375.4Q56.8 376.4 58 376.7Q59.2 376.9 60.2 376.3ZM81.9 361.8 81.8 361.7Q82.8 361 83 359.8Q83.3 358.6 82.6 357.6Q82.6 357.5 82.4 357.3Q82.3 357.1 82.3 357.1L82.6 356.8L84.7 359.9ZM64.1 382 64.2 382.1Q63.2 382.8 62.9 384Q62.7 385.3 63.4 386.3Q63.4 386.3 63.6 386.5Q63.7 386.7 63.7 386.8L63.3 387L61.2 383.9Z" fill="#ffffff"/>
+<path d="M111.1 392.7 97.3 426.9 91.5 420.7 102.6 396.8ZM82.1 406.2Q81.1 406.6 80.8 407.2Q80.5 407.8 80.6 408.5Q80.8 409.1 81.2 409.5L81.5 409.8L81.1 410.2L74.2 402.9L74.5 402.5Q74.5 402.5 74.7 402.7Q74.8 402.8 74.8 402.8Q75.6 403.6 76.9 404Q78.1 404.4 79.8 403.8ZM111.1 392.7 107.1 396.7 78.7 407.5 76.4 405 104.8 394.9Q105.1 394.8 105.9 394.5Q106.7 394.2 107.7 393.9Q108.7 393.5 109.6 393.1Q110.4 392.7 110.8 392.4ZM98.1 411.8 96.6 413.2 87.1 403.1 88.6 401.7ZM92.9 417.6 98.6 423.6Q97.9 425.3 98.2 426.6Q98.5 427.9 99.3 428.7Q99.3 428.7 99.4 428.8Q99.5 429 99.5 429L99.2 429.3L88.9 418.4L89.2 418.1L89.5 418.4Q90.2 419.1 91.2 419Q92.3 419 92.9 417.6Z" fill="#ffffff"/>
+<path d="M132.9 413.8 112.9 439.9 107.3 435.6 127.3 409.5ZM124 445.8 123.7 448.1 112.8 439.8 114 438.2ZM131.3 441.9 123.8 448.2 116.5 442.6 119 442Q120.9 443.5 122.9 443.8Q124.9 444.2 126.9 443.6Q129 443 131 441.6ZM109.5 433 107.4 435.7 104.4 433.4 104.7 433Q104.7 433 105 433.2Q105.2 433.4 105.2 433.4Q106.2 434.2 107.4 434Q108.6 433.8 109.4 432.9ZM125.3 412.3 125.2 412.2Q125.9 411.2 125.8 410Q125.6 408.8 124.6 408Q124.6 408 124.4 407.8Q124.1 407.7 124.1 407.7L124.4 407.3L127.4 409.6ZM130.7 416.4 132.8 413.7 135.8 416 135.5 416.3Q135.5 416.3 135.2 416.1Q135 416 135 416Q134 415.2 132.8 415.4Q131.6 415.6 130.8 416.5Z" fill="#ffffff"/>
+<path d="M157.9 430.4 142 459.2 135.9 455.9 151.7 427ZM153.9 463.4 153.9 465.8 141.9 459.2 142.9 457.4ZM159.7 449.3 158.7 451 149.2 445.8 150.2 444.1ZM169.2 436.6 168.3 438.4 156.8 432.1 157.7 430.3ZM160.6 458.4 154 465.8 146 461.4 148.4 460.4Q150.5 461.5 152.5 461.6Q154.5 461.7 156.5 460.8Q158.4 459.9 160.2 458.2ZM158.8 450.9 156.6 454.9 156.2 454.7 156.4 454.3Q157.2 452.8 156.8 451.3Q156.3 449.7 154.8 448.9L154.9 448.8ZM161.8 445.4 159.6 449.4 155.7 447.2 155.8 447.2Q157.3 447.9 158.9 447.5Q160.4 447 161.2 445.5L161.4 445.2ZM168.3 438.3 165.7 443.1 165.3 442.9 165.6 442.4Q166.6 440.5 166.1 438.7Q165.6 436.9 163.7 435.8L163.7 435.8ZM169.6 435.9 169 437.1 164.2 433.9Q165.1 434.4 166.2 434.8Q167.3 435.2 168.2 435.5Q169.2 435.9 169.6 435.9ZM137.6 452.9 136 455.9 132.7 454.1 132.9 453.7Q132.9 453.7 133.2 453.8Q133.4 454 133.4 454Q134.5 454.6 135.7 454.2Q136.9 453.9 137.5 452.8ZM150.2 430.1 150 430Q150.6 428.9 150.2 427.7Q149.9 426.6 148.8 426Q148.8 426 148.6 425.8Q148.3 425.7 148.3 425.7L148.5 425.3L151.8 427.1Z" fill="#ffffff"/>
+<path d="M192.7 445.1Q198.1 446.9 201.4 450.2Q204.7 453.5 205.6 457.9Q206.5 462.2 204.9 467.2Q203.2 472.2 199.8 475.2Q196.4 478.1 191.8 478.7Q187.2 479.4 181.9 477.6Q176.5 475.8 173.2 472.5Q170 469.2 169 464.9Q168.1 460.5 169.8 455.5Q171.5 450.5 174.8 447.6Q178.2 444.7 182.8 444Q187.4 443.3 192.7 445.1ZM182.5 475.7Q185.7 476.8 188.5 475.8Q191.4 474.8 193.7 472Q196 469.2 197.5 464.8Q199 460.4 198.8 456.7Q198.7 453.1 197 450.6Q195.3 448.1 192.1 447Q189 446 186.1 447Q183.2 447.9 180.9 450.7Q178.6 453.5 177.1 457.9Q175.6 462.4 175.8 466Q176 469.6 177.7 472.1Q179.4 474.7 182.5 475.7Z" fill="#ffffff"/>
+<path d="M216.7 452.1 243 484.1 242.8 489.8 216.5 457.8ZM213.2 482.1 212.8 485.5 208.9 485 209 484.5Q209 484.5 209.4 484.6Q209.8 484.6 209.9 484.6Q211 484.8 212 484Q212.9 483.3 213.1 482.1ZM219.7 482.9Q219.6 484.1 220.3 485Q221.1 486 222.2 486.1Q222.3 486.1 222.7 486.2Q223.1 486.2 223.1 486.2L223.1 486.7L219.2 486.2L219.6 482.9ZM216.7 452.1 222.5 460 219.3 486.3 212.7 485.4 216 457.9Q216.3 455.3 216.3 453.7Q216.2 452 216.2 452ZM246.8 456.5 243.4 483.8Q243.2 485.5 243.2 486.9Q243.2 488.3 243.2 489.1Q243.2 489.8 243.2 489.8L242.8 489.8L237 481.4L240.1 455.7ZM250.5 456.9 250.4 457.4Q250.4 457.4 250 457.3Q249.6 457.3 249.6 457.3Q248.4 457.1 247.5 457.9Q246.6 458.6 246.4 459.8L246.2 459.8L246.6 456.4ZM236.4 455.2 240.2 455.7 239.8 459 239.7 459Q239.8 457.7 239.1 456.8Q238.4 455.9 237.2 455.8Q237.2 455.8 236.8 455.7Q236.4 455.7 236.3 455.7Z" fill="#ffffff"/>
+<path d="M271.3 455.7 273.2 488.4 266.1 488.8 264.2 456.1ZM282.7 454.8 282.8 456.8 252.8 458.6 252.7 456.6ZM282.8 456.7 283.2 462.2 282.7 462.2 282.7 461.6Q282.5 459.5 281.2 458.3Q279.8 457 277.6 457.1L277.6 457ZM282.7 454 282.8 455.3 277 455.2Q278 455.1 279.2 454.9Q280.3 454.7 281.3 454.4Q282.3 454.2 282.7 454ZM266.1 485.4 266.3 488.8 262.5 489 262.5 488.5Q262.5 488.5 262.8 488.5Q263.1 488.5 263.1 488.5Q264.3 488.4 265.1 487.5Q266 486.6 265.9 485.4ZM272.8 485 273 485Q273.1 486.2 274 487Q274.9 487.8 276.1 487.7Q276.1 487.7 276.5 487.7Q276.8 487.7 276.8 487.7L276.8 488.2L273 488.4ZM258.1 458.1 258.1 458.3Q255.9 458.4 254.7 459.8Q253.5 461.2 253.6 463.3L253.6 463.9L253.1 463.9L252.8 458.4ZM252.7 455.7Q253.1 455.9 254.1 456Q255.1 456.2 256.3 456.2Q257.5 456.3 258.4 456.3L252.7 457.1Z" fill="#ffffff"/>
+<path d="M303.6 449.7Q309.1 448.3 313.6 449.4Q318.1 450.4 321.2 453.6Q324.4 456.8 325.6 461.9Q326.9 467 325.6 471.3Q324.3 475.6 320.7 478.6Q317.2 481.6 311.7 482.9Q306.2 484.3 301.7 483.2Q297.2 482.2 294.1 479Q290.9 475.8 289.7 470.7Q288.4 465.6 289.7 461.3Q291 457 294.5 454Q298.1 451 303.6 449.7ZM311.2 481Q314.5 480.2 316.4 477.8Q318.3 475.5 318.8 471.9Q319.2 468.3 318.1 463.7Q317 459.2 314.9 456.2Q312.8 453.3 310.1 452Q307.3 450.8 304 451.6Q300.8 452.4 298.9 454.8Q297 457.1 296.6 460.7Q296.1 464.3 297.2 468.9Q298.3 473.4 300.4 476.4Q302.5 479.3 305.2 480.6Q308 481.8 311.2 481Z" fill="#ffffff"/>
+<path d="M335.3 439.7 348.6 469.8 342.2 472.7 328.9 442.6ZM359.2 462.9 361 464.3 348.5 469.9 347.7 468ZM359.2 454.6 361.2 464.3 352.7 468 353.4 465.5Q355.6 464.5 356.9 462.9Q358.1 461.4 358.6 459.3Q359.1 457.2 358.8 454.8ZM340.9 469.5 342.3 472.6 338.9 474.1 338.7 473.7Q338.7 473.7 339 473.6Q339.2 473.4 339.2 473.4Q340.4 472.9 340.8 471.8Q341.3 470.7 340.8 469.5ZM330.4 445.7 330.3 445.7Q329.7 444.6 328.6 444.2Q327.4 443.7 326.3 444.2Q326.3 444.2 326 444.3Q325.8 444.5 325.8 444.5L325.6 444L329 442.5ZM336.6 442.9 335.2 439.8 338.6 438.3 338.8 438.7Q338.8 438.7 338.5 438.8Q338.3 438.9 338.3 438.9Q337.1 439.4 336.7 440.6Q336.3 441.7 336.7 442.9Z" fill="#ffffff"/>
+<path d="M367.6 421.3Q372.3 418.1 376.9 417.5Q381.6 416.9 385.6 418.8Q389.6 420.7 392.6 425.1Q395.5 429.5 395.8 433.9Q396 438.4 393.7 442.4Q391.5 446.5 386.8 449.6Q382.1 452.8 377.5 453.4Q372.9 454 368.9 452.1Q364.8 450.2 361.9 445.8Q358.9 441.4 358.7 437Q358.4 432.5 360.7 428.5Q363 424.4 367.6 421.3ZM385.7 448Q388.4 446.1 389.4 443.2Q390.4 440.4 389.6 436.8Q388.8 433.3 386.1 429.4Q383.5 425.5 380.6 423.5Q377.6 421.4 374.5 421.2Q371.5 421 368.7 422.9Q366 424.8 365 427.6Q364.1 430.5 364.9 434.1Q365.7 437.6 368.3 441.5Q370.9 445.3 373.9 447.4Q376.9 449.5 379.9 449.7Q382.9 449.8 385.7 448Z" fill="#ffffff"/>
+<path d="M423.6 399.1 429.1 404.6Q429.4 406.3 428.8 408.9Q428.2 411.5 426.7 414.4Q425.2 417.2 422.5 419.9Q418.7 423.7 414.5 425.1Q410.2 426.5 405.9 425.4Q401.6 424.2 397.8 420.5Q394.1 416.8 392.9 412.6Q391.7 408.3 393.1 404Q394.5 399.6 398.3 395.7Q400.2 393.9 402.1 392.4Q404.1 390.9 406 389.8Q407.8 388.7 409.3 388.3L415.1 393.9L414.8 394.2Q411.9 392.5 409.4 392.4Q406.8 392.3 404.7 393.3Q402.5 394.3 400.8 396.1Q398.1 398.8 397.5 402Q397 405.2 398.5 408.5Q400 411.9 403.4 415.3Q406.6 418.4 409.9 419.9Q413.1 421.4 416.1 421Q419.1 420.5 421.5 418.1Q422.8 416.8 423.5 415.3Q424.3 413.8 424.4 412.2Q424.5 410.6 423.8 409.2L418.7 404.1Q417.2 402.6 415.5 404.3L415 404.9L414.6 404.5L423.9 395.1L424.3 395.5L423.8 396Q422 397.7 423.6 399.1Z" fill="#ffffff"/>
+<path d="M417.8 374 437.7 375.9 434.5 381.7 413.3 380.6ZM438 375.8 450.5 384.3 446.5 390.1 434 381.6ZM427.6 359.6 429.7 356.5 438.5 376.7 436.8 378.4ZM429.3 363Q429 362.3 428.3 362.1Q427.6 361.9 427 362.1Q426.3 362.2 426 362.8Q426 362.8 425.8 363Q425.6 363.2 425.6 363.2L425.2 363L431.6 353.7L431.9 354L431.6 354.5Q430.8 355.7 430.7 357.3Q430.7 358.8 431.2 360ZM421.6 374.3 417 380.8Q415.7 380.8 414.3 381.4Q412.9 381.9 412.1 383.2L411.7 383.7L411.3 383.5L420.1 370.6L420.4 370.9Q420.4 370.9 420.3 371.1Q420.1 371.3 420.1 371.3Q419.5 372.2 420 373.2Q420.5 374.2 421.6 374.3ZM443.8 388.1 446.6 390 444.5 393.1 444.1 392.9Q444.1 392.9 444.3 392.6Q444.4 392.4 444.5 392.4Q445.2 391.4 444.9 390.1Q444.7 388.9 443.7 388.2ZM447.6 382.5 447.7 382.4Q448.7 383.1 449.9 382.8Q451.1 382.6 451.8 381.6Q451.8 381.6 452 381.3Q452.1 381.1 452.1 381.1L452.5 381.4L450.4 384.4Z" fill="#ffffff"/>
+<circle cx="55.7" cy="336.9" r="6" fill="#ffffff"/>
+<circle cx="456.3" cy="336.9" r="6" fill="#ffffff"/>
+<g transform="translate(256 256) scale(0.9) translate(0 -148)">
+<path d="M -118 168 C -112 140 -106 112 -102 86 C -104 30 -58 0 0 0 C 58 0 104 30 102 86 C 106 112 112 140 118 168 C 104 142 96 116 88 92 L -88 92 C -96 116 -104 142 -118 168 Z" fill="#8a201a"/>
+<path d="M -86 96 L 86 96 C 92 96 93 103 95 112.6 C 88 108.6 84 107.6 80 107.6 L -80 107.6 C -84 107.6 -88 108.6 -95 112.6 C -93 103 -92 96 -86 96 Z" fill="#8a201a"/>
+<path d="M -83.4 110.6 L 83.4 110.6 C 89.4 110.6 90.4 117.6 92.4 127.5 C 85.4 123.2 81.4 122.2 77.4 122.2 L -77.4 122.2 C -81.4 122.2 -85.4 123.2 -92.4 127.5 C -90.4 117.6 -89.4 110.6 -83.4 110.6 Z" fill="#8a201a"/>
+<path d="M -80.8 125.2 L 80.8 125.2 C 86.8 125.2 87.8 132.2 89.8 142.4 C 82.8 137.8 78.8 136.8 74.8 136.8 L -74.8 136.8 C -78.8 136.8 -82.8 137.8 -89.8 142.4 C -87.8 132.2 -86.8 125.2 -80.8 125.2 Z" fill="#8a201a"/>
+<path d="M -78.2 139.8 L 78.2 139.8 C 84.2 139.8 85.2 146.8 87.2 157.3 C 80.2 152.4 76.2 151.4 72.2 151.4 L -72.2 151.4 C -76.2 151.4 -80.2 152.4 -87.2 157.3 C -85.2 146.8 -84.2 139.8 -78.2 139.8 Z" fill="#8a201a"/>
+<path d="M -75.6 154.4 L 75.6 154.4 C 81.6 154.4 82.6 161.4 84.6 172.2 C 77.6 167 73.6 166 69.6 166 L -69.6 166 C -73.6 166 -77.6 167 -84.6 172.2 C -82.6 161.4 -81.6 154.4 -75.6 154.4 Z" fill="#8a201a"/>
+<path d="M -73 169 L 73 169 C 79 169 80 176 82 187.1 C 75 181.6 71 180.6 67 180.6 L -67 180.6 C -71 180.6 -75 181.6 -82 187.1 C -80 176 -79 169 -73 169 Z" fill="#8a201a"/>
+<path d="M -70.4 183.6 L 70.4 183.6 C 76.4 183.6 77.4 190.6 79.4 202 C 72.4 196.2 68.4 195.2 64.4 195.2 L -64.4 195.2 C -68.4 195.2 -72.4 196.2 -79.4 202 C -77.4 190.6 -76.4 183.6 -70.4 183.6 Z" fill="#8a201a"/>
+<path d="M -67.8 198.2 L 67.8 198.2 C 73.8 198.2 74.8 205.2 76.8 216.9 C 69.8 210.8 65.8 209.8 61.8 209.8 L -61.8 209.8 C -65.8 209.8 -69.8 210.8 -76.8 216.9 C -74.8 205.2 -73.8 198.2 -67.8 198.2 Z" fill="#8a201a"/>
+<path d="M -65.2 212.8 L 65.2 212.8 C 71.2 212.8 72.2 219.8 74.2 231.8 C 67.2 225.4 63.2 224.4 59.2 224.4 L -59.2 224.4 C -63.2 224.4 -67.2 225.4 -74.2 231.8 C -72.2 219.8 -71.2 212.8 -65.2 212.8 Z" fill="#8a201a"/>
+<path d="M -62.6 227.4 L 62.6 227.4 C 68.6 227.4 69.6 234.4 71.6 246.7 C 64.6 240 60.6 239 56.6 239 L -56.6 239 C -60.6 239 -64.6 240 -71.6 246.7 C -69.6 234.4 -68.6 227.4 -62.6 227.4 Z" fill="#8a201a"/>
+<path d="M -64 242 L 64 242 C 66 272 34 294 0 296 C -34 294 -66 272 -64 242 Z" fill="#8a201a"/>
+<path d="M -24 92 C -23 143.4 -19 239 -16 250 L -5 284" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 24 92 C 23 143.4 19 239 16 250 L 5 284" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -22 256 Q -42 258 -54 266" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 22 256 Q 42 258 54 266" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -22 268 Q -42 270 -44 282" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 22 268 Q 42 270 44 282" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -27 86 C -31 60 -32 34 -22 18 C -14 8 14 8 22 18 C 32 34 31 60 27 86" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -28 62 Q -18 58 -13 66" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -30 44 Q -20 40 -15 47" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 28 62 Q 18 58 13 66" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 30 44 Q 20 40 15 47" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -40 34 C -58 30 -66 44 -60 60 C -58 50 -52 42 -40 40 Z" fill="#ffffff"/>
+<path d="M 40 34 C 58 30 66 44 60 60 C 58 50 52 42 40 40 Z" fill="#ffffff"/>
+<path d="M -90 84 C -92 34 -52 10 0 10 C 52 10 92 34 90 84" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+      <div>
+        <h1>Word Trace</h1>
+        <p class="sub">New England Academy Paleontology</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill" id="soundBtn" aria-pressed="true">Sound on</button>
+      <button class="pill total" id="scoresBtn">Total score <b id="totalScore">0</b></button>
+      <button class="pill" id="howtoBtn" aria-expanded="false" aria-controls="howto">How to play</button>
+    </div>
+  </header>
+  <div class="howto" id="howto" hidden>
+    <p>Drag through touching tiles, diagonals included, to spell a word from this chapter’s vocabulary. Each tile can be used once per word. Phrases are found one word at a time, in any order: <em>Plate tectonics</em> is PLATE and TECTONICS, traced separately. If a word belongs to two terms, trace it twice. You can also tap tiles one at a time and tap the last one again, or type and press Enter.</p>
+    <p>Any other English word of four or more letters is a <strong>bonus word</strong>. Every five bonus words earn a <strong>free clue</strong>, and each grid starts with one. A paid clue halves that term’s points. Helpers unlock as you go: Start counts at 30% of the words, Letter counts and Fade finished at 50%, the Word bank at 65%, and one Reveal at 75%. Finishing a grid earns a bonus, and the bonus is biggest if you never use a helper.</p>
+  </div>
+
+  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+  <div class="grids" id="grids"></div>
+
+  <div class="layout">
+    <section class="play" aria-label="Puzzle">
+      <div class="current empty" id="current">Trace a word</div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board" role="application" aria-label="Letter grid. Type letters to trace, Enter to check, Escape to clear."></div>
+        <svg class="trace" aria-hidden="true"><polyline id="poly" points=""/></svg>
+      </div>
+      <div class="controls idle" id="controls">
+        <button class="btn" id="clearBtn">Clear</button>
+        <button class="btn primary" id="checkBtn">Check</button>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Terms">
+      <div class="panel-head">
+        <h2 class="ttl" id="panelTitle"></h2>
+        <span class="score" id="gridScore"></span>
+      </div>
+      <div class="progress-txt" id="progressTxt"></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="helpers">
+        <h2>Helpers</h2>
+        <div class="helper-row" id="helperRow"></div>
+        <p class="helper-note" id="helperNote"></p>
+        <p class="helper-note" id="freeNote"></p>
+      </div>
+      <div id="complete"></div>
+      <div id="groups"></div>
+      <div class="review" id="review"></div>
+      <div class="bonus" id="bonus"></div>
+      <div class="foot" id="footNote"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="bankDlg" aria-labelledby="bankTitle">
+  <div class="dlg-head"><h2 id="bankTitle">Word bank</h2><button class="btn" data-close>Close</button></div>
+  <div class="dlg-body">
+    <p id="bankNote"></p>
+    <ul class="bank" id="bankList"></ul>
+  </div>
+</dialog>
+
+<dialog id="scoresDlg" aria-labelledby="scoresTitle">
+  <div class="dlg-head"><h2 id="scoresTitle">Scores</h2><button class="btn" data-close>Close</button></div>
+  <div class="dlg-body">
+    <p>Each word earns one point per letter, or half if you used a paid clue on its term. Free clues cost nothing, and revealed words earn nothing. Review terms from other chapters earn full points; bonus words earn free clues instead of points. Finishing a grid adds a bonus worth one third of the grid’s word points for each star: three stars with no helpers, two if you used only Start counts, one otherwise.</p>
+    <table class="scores" id="scoresTable"></table>
+    <div class="dlg-actions">
+      <button class="btn primary" id="copyBtn">Copy score report</button>
+      <span class="copied" id="copied" role="status"></span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const DATA = {"chapters":[{"n":1,"title":"Deep Time","terms":[{"name":"Zircon","def":"Tough mineral that traps uranium but not lead as it forms; a natural clock.","clue":"Tough mineral that traps uranium but not lead as it forms; a natural clock.","words":["ZIRCON"],"tokens":["Zircon"]},{"name":"Nucleosynthesis","def":"Building of atomic nuclei, mostly inside stars.","clue":"Forging of new elements from lighter ones, mostly inside stars.","words":["NUCLEOSYNTHESIS"],"tokens":["Nucleosynthesis"]},{"name":"Supernova","def":"Explosion of a massive star, which scatters its elements into space.","clue":"Explosion of a massive star, which scatters its elements into space.","words":["SUPERNOVA"],"tokens":["Supernova"]},{"name":"Nebular hypothesis","def":"Idea that the solar system formed from a cloud of gas and dust.","clue":"Idea that the solar system formed from a cloud of gas and dust.","words":["NEBULAR","HYPOTHESIS"],"tokens":["Nebular"," ","hypothesis"]},{"name":"Planetesimal","def":"Small rocky or icy body in the early solar system; building block of planets.","clue":"Small rocky or icy body in the young solar system; many of them clumped together to build worlds.","words":["PLANETESIMAL"],"tokens":["Planetesimal"]},{"name":"Accretion","def":"Growth of a body by collecting smaller bodies.","clue":"Growth of a body by collecting smaller bodies.","words":["ACCRETION"],"tokens":["Accretion"]},{"name":"Differentiation","def":"Separation of a planet into layers, with the densest toward the center.","clue":"Separation of a planet into layers, with the densest toward the center.","words":["DIFFERENTIATION"],"tokens":["Differentiation"]},{"name":"Core","def":"Earth’s innermost region: the solid inner and liquid outer core are mostly iron and nickel.","clue":"Earth’s innermost region, mostly iron and nickel: a solid center inside a liquid shell.","words":["CORE"],"tokens":["Core"]},{"name":"Mantle","def":"Thick layer of hot silicate rock between core and crust.","clue":"Thick layer of hot silicate rock between core and crust.","words":["MANTLE"],"tokens":["Mantle"]},{"name":"Crust","def":"Earth’s thin rocky outer skin.","clue":"Earth’s thin rocky outer skin.","words":["CRUST"],"tokens":["Crust"]},{"name":"Magnetic field","def":"Region of force around Earth, generated by motion in the liquid outer core.","clue":"Region of force around Earth, generated by motion in the liquid outer core.","words":["MAGNETIC","FIELD"],"tokens":["Magnetic"," ","field"]},{"name":"Lithosphere","def":"Rigid outer layer of Earth: crust plus the uppermost mantle.","clue":"Rigid outer layer of Earth: crust plus the uppermost mantle.","words":["LITHOSPHERE"],"tokens":["Lithosphere"]},{"name":"Asthenosphere","def":"Hot, weak mantle layer beneath the lithosphere; slowly flowing rock.","clue":"Hot, weak layer of the upper mantle beneath Earth’s rigid outer shell; rock that flows very slowly.","words":["ASTHENOSPHERE"],"tokens":["Asthenosphere"]},{"name":"Plate tectonics","def":"Movement of the plates of Earth’s lithosphere, and the resulting processes.","clue":"The slow movement of the large rigid pieces of Earth’s outer shell, and everything that movement causes.","words":["PLATE","TECTONICS"],"tokens":["Plate"," ","tectonics"]},{"name":"Theia","def":"Proposed Mars-sized body whose collision with early Earth formed the Moon.","clue":"Proposed Mars-sized body whose collision with early Earth formed the Moon.","words":["THEIA"],"tokens":["Theia"]},{"name":"Isotope","def":"Form of an element with a different number of neutrons; some are radioactive.","clue":"Form of an element with a different number of neutrons; some are radioactive.","words":["ISOTOPE"],"tokens":["Isotope"]},{"name":"Half-life","def":"Time it takes for half the atoms of a radioactive isotope to decay.","clue":"How long it takes for 50 percent of the atoms in a radioactive sample to decay.","words":["HALF","LIFE"],"tokens":["Half","-","life"]},{"name":"Radiometric dating","def":"Finding a sample’s age by measuring radioactive decay within it.","clue":"Finding a rock’s age by measuring how much of an unstable element in it has decayed.","words":["RADIOMETRIC","DATING"],"tokens":["Radiometric"," ","dating"]},{"name":"Eon","def":"Largest division of geologic time. After eons come eras, periods, and epochs.","clue":"Largest division of geologic time, bigger than an era.","words":["EON"],"tokens":["Eon"]},{"name":"Hadean","def":"Earth’s first eon, from about 4.54 to about 4.0 billion years ago.","clue":"Earth’s first eon, from about 4.54 to about 4.0 billion years ago.","words":["HADEAN"],"tokens":["Hadean"]},{"name":"Archean","def":"Eon after the Hadean, from about 4.0 to 2.5 billion years ago.","clue":"Eon after the Hadean, from about 4.0 to 2.5 billion years ago.","words":["ARCHEAN"],"tokens":["Archean"]},{"name":"Cool early Earth","def":"Idea that Earth had liquid water a few hundred million years after forming.","clue":"Idea that our planet had liquid water only a few hundred million years after it formed.","words":["COOL","EARLY","EARTH"],"tokens":["Cool"," ","early"," ","Earth"]},{"name":"Detrital","def":"Describes a mineral grain that weathered out of one rock and ended up in another.","clue":"Describes a mineral grain that weathered out of one rock and ended up in another.","words":["DETRITAL"],"tokens":["Detrital"]},{"name":"Late Heavy Bombardment","def":"Now doubtful spike in asteroid impacts ~3.9 billion years ago.","clue":"Now doubtful spike in asteroid impacts ~3.9 billion years ago.","words":["LATE","HEAVY","BOMBARDMENT"],"tokens":["Late"," ","Heavy"," ","Bombardment"]},{"name":"Craton","def":"An ancient, stable core of continental crust.","clue":"An ancient, stable core of continental crust.","words":["CRATON"],"tokens":["Craton"]},{"name":"Outgassing","def":"Release of gases from a planet’s interior, mostly through volcanic activity.","clue":"Escape of vapors such as water and carbon dioxide from a planet’s interior, mostly through volcanoes.","words":["OUTGASSING"],"tokens":["Outgassing"]}]},{"n":2,"title":"The Origin of Life","terms":[{"name":"Spontaneous generation","def":"Old idea that organisms arise fully formed from nonliving matter.","clue":"Old idea that organisms arise fully formed from nonliving matter.","words":["SPONTANEOUS","GENERATION"],"tokens":["Spontaneous"," ","generation"]},{"name":"Abiogenesis","def":"The origin of living systems from non-living chemistry.","clue":"The origin of living systems from non-living chemistry.","words":["ABIOGENESIS"],"tokens":["Abiogenesis"]},{"name":"Primordial soup","def":"Proposed early ocean enriched with organic molecules.","clue":"Proposed early ocean enriched with organic molecules.","words":["PRIMORDIAL","SOUP"],"tokens":["Primordial"," ","soup"]},{"name":"Prebiotic chemistry","def":"Reactions that build life’s ingredients in the absence of life.","clue":"Reactions that build life’s ingredients in the absence of life.","words":["PREBIOTIC","CHEMISTRY"],"tokens":["Prebiotic"," ","chemistry"]},{"name":"Hydrothermal vent","def":"Seafloor opening where water heated by rock below escapes into the ocean.","clue":"Seafloor opening where water heated by rock below escapes into the ocean.","words":["HYDROTHERMAL","VENT"],"tokens":["Hydrothermal"," ","vent"]},{"name":"Serpentinization","def":"Reaction between seawater and mantle releasing hydrogen and alkaline fluid.","clue":"Reaction between seawater and mantle releasing hydrogen and alkaline fluid.","words":["SERPENTINIZATION"],"tokens":["Serpentinization"]},{"name":"Alkaline vent","def":"Cooler, high-pH vent system driven by serpentinization rather than by magma.","clue":"Cooler, high-pH seafloor opening powered by serpentinization rather than by magma.","words":["ALKALINE","VENT"],"tokens":["Alkaline"," ","vent"]},{"name":"Protocell","def":"Simple membrane sac holding reacting chemicals; a model for a cell before cells.","clue":"Simple membrane sac holding reacting chemicals; a model of what came before the first true living units.","words":["PROTOCELL"],"tokens":["Protocell"]},{"name":"Ribozyme","def":"RNA molecule that speeds up a chemical reaction, as a protein enzyme does.","clue":"RNA molecule that speeds up a chemical reaction, a job usually done by proteins.","words":["RIBOZYME"],"tokens":["Ribozyme"]},{"name":"RNA world","def":"Idea that RNA carried heredity and catalysis, before DNA and proteins split the work.","clue":"Idea that early life ran on one kind of molecule that both carried genes and sped up reactions, before DNA and proteins split the work.","words":["RNA","WORLD"],"tokens":["RNA"," ","world"]},{"name":"Chert","def":"Hard rock of microscopic silica crystals; the best natural preserver of ancient microbes.","clue":"Hard rock of microscopic silica crystals; the best natural preserver of ancient microbes.","words":["CHERT"],"tokens":["Chert"]},{"name":"Isotopic fractionation","def":"Sorting of an element’s isotopes into light and heavy atoms.","clue":"Sorting of an element’s lighter and heavier atoms, which living things do in telltale ways.","words":["ISOTOPIC","FRACTIONATION"],"tokens":["Isotopic"," ","fractionation"]},{"name":"Biosignature","def":"Feature of a rock or atmosphere indicating the activity of life.","clue":"Feature of a rock or atmosphere indicating the activity of life.","words":["BIOSIGNATURE"],"tokens":["Biosignature"]},{"name":"Fischer–Tropsch-type synthesis","def":"Reactions that build hydrocarbons from simple gases without life.","clue":"Reactions that build hydrocarbons from simple gases without life.","words":["FISCHER","TROPSCH","TYPE","SYNTHESIS"],"tokens":["Fischer","–","Tropsch","-","type"," ","synthesis"]},{"name":"Stromatolite","def":"Layered mound built when a microbial mat traps and binds sediment.","clue":"Layered mound built when a microbial mat traps and binds sediment.","words":["STROMATOLITE"],"tokens":["Stromatolite"]},{"name":"Pseudofossil","def":"Structure that resembles a fossil but formed without life.","clue":"Structure that looks like the remains of a living thing but formed without life.","words":["PSEUDOFOSSIL"],"tokens":["Pseudofossil"]},{"name":"Biogenicity","def":"Whether a structure or signal was actually produced by living things.","clue":"Whether a structure or signal was actually produced by living things.","words":["BIOGENICITY"],"tokens":["Biogenicity"]},{"name":"Kerogen","def":"Tough carbon residue left when buried organic matter is cooked by heat and time.","clue":"Tough carbon residue left when buried organic matter is cooked by heat and time.","words":["KEROGEN"],"tokens":["Kerogen"]},{"name":"Microbial mat","def":"Layered sheet of microbes living together on a surface.","clue":"Layered sheet of single-celled organisms living together on a surface.","words":["MICROBIAL","MAT"],"tokens":["Microbial"," ","mat"]},{"name":"LUCA","def":"(Last universal common ancestor) Organism from which all living things descend.","clue":"The single ancestor that every living thing descends from, known by a four-letter acronym.","words":["LUCA"],"tokens":["LUCA"]},{"name":"Archaea","def":"One of three domains of life; single-celled but not bacteria. Don’t confuse with Archean.","clue":"One of the three domains of life: single-celled, but not bacteria. Its name sounds like an early eon’s.","words":["ARCHAEA"],"tokens":["Archaea"]},{"name":"Chemoautotroph","def":"Organism that builds its own food using chemical energy rather than light.","clue":"Organism that makes its own food from energy-rich compounds instead of sunlight.","words":["CHEMOAUTOTROPH"],"tokens":["Chemoautotroph"]},{"name":"Methanogen","def":"Microbe that produces methane as a waste product of its metabolism.","clue":"Microbe whose waste gas is the main ingredient of natural gas.","words":["METHANOGEN"],"tokens":["Methanogen"]}]},{"n":3,"title":"The Great Oxygenation Event","terms":[{"name":"Free oxygen","def":"Oxygen gas that is not bound up in water, rock, or other compounds.","clue":"The gas we breathe when it isn’t locked up in water, rock, or other compounds.","words":["FREE","OXYGEN"],"tokens":["Free"," ","oxygen"]},{"name":"Anaerobic","def":"Living without oxygen; for many anaerobic organisms, oxygen is poisonous.","clue":"Living without oxygen; for many such organisms, oxygen is poison.","words":["ANAEROBIC"],"tokens":["Anaerobic"]},{"name":"Anoxygenic photosynthesis","def":"Photosynthesis that uses dissolved iron or hydrogen sulfide instead of water, and releases no oxygen.","clue":"Using light to make food with dissolved iron or hydrogen sulfide instead of water, so no breathable gas is released.","words":["ANOXYGENIC","PHOTOSYNTHESIS"],"tokens":["Anoxygenic"," ","photosynthesis"]},{"name":"Oxidation","def":"A substance losing electrons, often by reacting with oxygen; e.g. rusting","clue":"A substance losing electrons, often by combining with the gas we breathe; rusting is an example.","words":["OXIDATION"],"tokens":["Oxidation"]},{"name":"Cyanobacteria","def":"Bacteria that photosynthesize by splitting water, releasing oxygen as waste.","clue":"Microbes that use sunlight to split water, giving off oxygen as waste; once called blue-green algae.","words":["CYANOBACTERIA"],"tokens":["Cyanobacteria"]},{"name":"Oxygenic photosynthesis","def":"Photosynthesis that splits water and releases its oxygen as waste.","clue":"Using light to make food by splitting water, which releases the gas we breathe.","words":["OXYGENIC","PHOTOSYNTHESIS"],"tokens":["Oxygenic"," ","photosynthesis"]},{"name":"Microfossil","def":"Fossil too small to see without a microscope.","clue":"Preserved remains too small to see with the naked eye.","words":["MICROFOSSIL"],"tokens":["Microfossil"]},{"name":"Oxygen sink","def":"Anything reacting with free oxygen, like dissolved iron or volcanic gases.","clue":"Anything that soaks up the gas we breathe as soon as it appears, like dissolved iron or volcanic gases.","words":["OXYGEN","SINK"],"tokens":["Oxygen"," ","sink"]},{"name":"Banded iron formation","def":"Rock with iron and silica layers, made from iron-rich seawater.","clue":"Striped rock of rusty red and silica layers that formed from metal-rich seawater.","words":["BANDED","IRON","FORMATION"],"tokens":["Banded"," ","iron"," ","formation"]},{"name":"Geochemical proxy","def":"Chemical clue in rock that stands in for an unmeasurable condition.","clue":"Clue in a rock’s makeup that stands in for a condition no one can measure directly.","words":["GEOCHEMICAL","PROXY"],"tokens":["Geochemical"," ","proxy"]},{"name":"Pyrite","def":"Iron and sulfur mineral (called fool’s gold); breaks down when exposed to oxygen.","clue":"Iron and sulfur mineral (called fool’s gold); breaks down when exposed to oxygen.","words":["PYRITE"],"tokens":["Pyrite"]},{"name":"Proterozoic","def":"Eon after the Archean, from about 2.5 billion to about 539 million years ago.","clue":"Eon after the Archean, from about 2.5 billion to about 539 million years ago.","words":["PROTEROZOIC"],"tokens":["Proterozoic"]},{"name":"Great Oxidation Event","def":"Rise of free oxygen beginning about 2.43 billion years ago.","clue":"The first big, lasting rise of breathable gas in the air, beginning about 2.43 billion years ago.","words":["GREAT","OXIDATION","EVENT"],"tokens":["Great"," ","Oxidation"," ","Event"]},{"name":"Ozone layer","def":"Region high in the atmosphere where ozone absorbs much of the Sun’s UV light.","clue":"Part of the upper atmosphere where a three-atom form of oxygen blocks much of the Sun’s UV light.","words":["OZONE","LAYER"],"tokens":["Ozone"," ","layer"]},{"name":"Snowball Earth","def":"Proposed episode when ice covered nearly all of Earth, including the tropics.","clue":"Proposed episode when ice covered nearly the whole planet, even the tropics.","words":["SNOWBALL","EARTH"],"tokens":["Snowball"," ","Earth"]},{"name":"Aerobic respiration","def":"Releasing energy from food by using oxygen; far more productive than oxygen-free methods.","clue":"Releasing energy from food by using oxygen; far more productive than oxygen-free methods.","words":["AEROBIC","RESPIRATION"],"tokens":["Aerobic"," ","respiration"]},{"name":"Hypobradytely","def":"Slow evolutionary change in an organism’s form over long spans of time.","clue":"Slow evolutionary change in an organism’s form over long spans of time.","words":["HYPOBRADYTELY"],"tokens":["Hypobradytely"]}]},{"n":4,"title":"Eukaryotes and the Molecular Clock","terms":[{"name":"Boring Billion","def":"Nickname for the long, stable middle of Earth’s history, about 1.8 to 0.8 Ga.","clue":"Nickname for the long, stable middle of Earth’s history, about 1.8 to 0.8 Ga.","words":["BORING","BILLION"],"tokens":["Boring"," ","Billion"]},{"name":"Supercontinent","def":"Landmass formed when most or all of Earth’s continents join together.","clue":"Giant landmass formed when most or all of Earth’s land joins into one.","words":["SUPERCONTINENT"],"tokens":["Supercontinent"]},{"name":"Prokaryote","def":"Cell without a nucleus; all bacteria and archaea are prokaryotes.","clue":"Cell without a nucleus; every bacterium and archaeon is one.","words":["PROKARYOTE"],"tokens":["Prokaryote"]},{"name":"Eukaryote","def":"Organism whose cells have a nucleus; includes plants, animals, fungi, and algae.","clue":"Organism whose cells have a nucleus; includes plants, animals, fungi, and algae.","words":["EUKARYOTE"],"tokens":["Eukaryote"]},{"name":"Organelle","def":"Structure inside a cell that carries out a particular job.","clue":"Structure inside a cell that carries out a particular job.","words":["ORGANELLE"],"tokens":["Organelle"]},{"name":"Mitochondrion","def":"Organelle using oxygen to get energy; originally a captured bacterium.","clue":"Organelle using oxygen to get energy; originally a captured bacterium.","words":["MITOCHONDRION"],"tokens":["Mitochondrion"]},{"name":"Endosymbiosis","def":"Partnership in which one organism lives inside the cells of another.","clue":"Partnership in which one organism lives inside the cells of another.","words":["ENDOSYMBIOSIS"],"tokens":["Endosymbiosis"]},{"name":"Asgard archaea","def":"Group of archaea that includes the closest known living relatives of eukaryotes.","clue":"Microbes named for the home of the Norse gods; the closest known living relatives of eukaryotes.","words":["ASGARD","ARCHAEA"],"tokens":["Asgard"," ","archaea"]},{"name":"Chloroplast","def":"Organelle that carries out photosynthesis; originally a captured cyanobacterium.","clue":"Organelle that carries out photosynthesis; originally a captured cyanobacterium.","words":["CHLOROPLAST"],"tokens":["Chloroplast"]},{"name":"Algae","def":"Photosynthetic eukaryotes other than land plants, ranging from single cells to seaweeds.","clue":"Photosynthetic eukaryotes other than land plants, ranging from single cells to seaweeds.","words":["ALGAE"],"tokens":["Algae"]},{"name":"Acritarch","def":"Microfossil, usually a hollow walled cell, whose place on the tree of life is unknown.","clue":"Microfossil, usually a hollow walled cell, whose place on the tree of life is unknown.","words":["ACRITARCH"],"tokens":["Acritarch"]},{"name":"Multicellular","def":"Made of many cells that stay together and depend on one another.","clue":"Built from many living units that stay together and depend on one another.","words":["MULTICELLULAR"],"tokens":["Multicellular"]},{"name":"Sterol","def":"Fatty molecule like cholesterol, that eukaryotes use to strengthen their cell membranes.","clue":"Fatty ring-shaped molecule that eukaryotes use to stiffen their cell membranes.","words":["STEROL"],"tokens":["Sterol"]},{"name":"Protosteroid","def":"Forerunner of modern sterols, made by earlier version of same chemical pathway.","clue":"Early forerunner of the membrane-stiffening molecules in eukaryote cells, made by an earlier version of the same chemical pathway.","words":["PROTOSTEROID"],"tokens":["Protosteroid"]},{"name":"Tonian","def":"Period of the Proterozoic eon from about 1,000 to 720 million years ago.","clue":"Period of the Proterozoic eon from about 1,000 to 720 million years ago.","words":["TONIAN"],"tokens":["Tonian"]},{"name":"Molecular clock","def":"Method to estimate when two lineages split from their genetic differences.","clue":"Method to estimate when two lineages split from their genetic differences.","words":["MOLECULAR","CLOCK"],"tokens":["Molecular"," ","clock"]},{"name":"Calibration","def":"Using a known date, usually from a fossil, to set the rate of a molecular clock.","clue":"Using a known date, usually from a fossil, to set the rate of a molecular clock.","words":["CALIBRATION"],"tokens":["Calibration"]},{"name":"LECA","def":"(Last eukaryotic common ancestor) Most recent ancestor shared by all living eukaryotes.","clue":"The most recent ancestor shared by all living eukaryotes, known by a four-letter acronym.","words":["LECA"],"tokens":["LECA"]}]},{"n":5,"title":"Ediacarans and Taphonomy","terms":[{"name":"Cryogenian","def":"Period from about 720 to 635 million years ago, when ice twice reached the tropics.","clue":"Period from about 720 to 635 million years ago, when ice twice reached the tropics.","words":["CRYOGENIAN"],"tokens":["Cryogenian"]},{"name":"Cap carbonate","def":"Layer of carbonate rock laid down directly on top of Snowball Earth glacial deposits.","clue":"Limestone-like layer laid down directly on top of Snowball Earth glacial deposits.","words":["CAP","CARBONATE"],"tokens":["Cap"," ","carbonate"]},{"name":"Ediacaran","def":"Period from 635 to about 539 million years ago, when large complex organisms first appear.","clue":"Period from 635 to about 539 million years ago, when large complex organisms first appear.","words":["EDIACARAN"],"tokens":["Ediacaran"]},{"name":"Ediacaran biota","def":"Large, mostly soft-bodied organisms found in Ediacaran rocks worldwide.","clue":"The large, mostly soft-bodied organisms found worldwide in rocks from just before the Cambrian.","words":["EDIACARAN","BIOTA"],"tokens":["Ediacaran"," ","biota"]},{"name":"Taphonomy","def":"Study of what happens to organisms from death until they become fossils.","clue":"Study of what happens to organisms from death until they become fossils.","words":["TAPHONOMY"],"tokens":["Taphonomy"]},{"name":"Body fossil","def":"Preserved remains or impression of an organism’s body itself.","clue":"Preserved remains or impression of the organism itself, not just signs of what it did.","words":["BODY","FOSSIL"],"tokens":["Body"," ","fossil"]},{"name":"Trace fossil","def":"Preserved sign of an organism’s activity, such as a track, trail, or burrow.","clue":"Preserved sign of an organism’s activity, such as a track, trail, or burrow.","words":["TRACE","FOSSIL"],"tokens":["Trace"," ","fossil"]},{"name":"Mold","def":"Hollow impression left in rock where an organism’s body was.","clue":"Hollow impression left in rock where an organism’s body was.","words":["MOLD"],"tokens":["Mold"]},{"name":"Cast","def":"Sediment or mineral that filled a mold, copying the organism’s outside shape.","clue":"Sediment or mineral that filled a mold, copying the organism’s outside shape.","words":["CAST"],"tokens":["Cast"]},{"name":"Lagerstätte","def":"Rock deposit with unusually complete fossils, often including soft parts.","clue":"Rock deposit with unusually complete fossils, often including soft parts.","words":["LAGERSTATTE"],"tokens":["Lagerstätte"]},{"name":"Bedding plane","def":"Flat surface between two layers of sedimentary rock.","clue":"Flat surface between two layers of sedimentary rock.","words":["BEDDING","PLANE"],"tokens":["Bedding"," ","plane"]},{"name":"Taphonomic bias","def":"Gaps or distortions in the fossil record caused by uneven preservation.","clue":"Gaps or distortions in the fossil record caused by uneven preservation.","words":["TAPHONOMIC","BIAS"],"tokens":["Taphonomic"," ","bias"]},{"name":"Body plan","def":"Basic layout of an organism’s body: its symmetry, its parts, and how they are arranged.","clue":"Basic layout of an organism: its symmetry, its parts, and how they are arranged.","words":["BODY","PLAN"],"tokens":["Body"," ","plan"]},{"name":"Frond","def":"Leaf-shaped body anchored to the seafloor, often by a stalk.","clue":"Leaf-shaped body anchored to the seafloor, often by a stalk.","words":["FROND"],"tokens":["Frond"]},{"name":"Holdfast","def":"Disc-like base anchoring a frond or other organism to the seafloor.","clue":"Disc-like base anchoring a frond or other organism to the seafloor.","words":["HOLDFAST"],"tokens":["Holdfast"]},{"name":"Rangeomorph","def":"Ediacaran frond built from repeated, smaller copies of the same branching unit.","clue":"Ediacaran frond built from repeated, smaller copies of the same branching unit.","words":["RANGEOMORPH"],"tokens":["Rangeomorph"]},{"name":"Fractal","def":"Pattern whose small parts repeat the shape of the whole.","clue":"Pattern whose small parts repeat the shape of the whole.","words":["FRACTAL"],"tokens":["Fractal"]},{"name":"Osmotrophy","def":"Feeding by absorbing dissolved food molecules through the body surface.","clue":"Feeding by absorbing dissolved food molecules through the body surface.","words":["OSMOTROPHY"],"tokens":["Osmotrophy"]},{"name":"Bilaterian","def":"Animal with matching left and right sides, a front end, and a back end.","clue":"Animal with matching left and right sides, a front end, and a back end.","words":["BILATERIAN"],"tokens":["Bilaterian"]},{"name":"Triradial symmetry","def":"Body built of three matching parts arranged around a center.","clue":"Body built of three matching parts arranged around a center.","words":["TRIRADIAL","SYMMETRY"],"tokens":["Triradial"," ","symmetry"]},{"name":"Biomineralization","def":"Building hard parts, such as shells or tubes, from minerals.","clue":"Living things building hard parts, such as shells or tubes, from compounds like calcium carbonate.","words":["BIOMINERALIZATION"],"tokens":["Biomineralization"]},{"name":"Bioturbation","def":"Mixing of seafloor sediment by burrowing and moving animals.","clue":"Mixing of seafloor sediment by burrowing and moving animals.","words":["BIOTURBATION"],"tokens":["Bioturbation"]}]},{"n":6,"title":"Arthropods and the Cambrian Explosion","terms":[{"name":"Cambrian explosion","def":"Geologically rapid appearance of most major animal groups in the early Cambrian fossil record.","clue":"Geologically rapid appearance of most major animal groups in the fossil record, beginning about 539 million years ago.","words":["CAMBRIAN","EXPLOSION"],"tokens":["Cambrian"," ","explosion"]},{"name":"Arthropod","def":"Animal with a hard outer skeleton, a segmented body, and jointed legs.","clue":"Animal with a hard outer skeleton, a segmented body, and jointed legs.","words":["ARTHROPOD"],"tokens":["Arthropod"]},{"name":"Small shelly fossils","def":"Tiny shells, tubes, and plates left by many of the earliest Cambrian animals.","clue":"Tiny hard tubes, plates, and coverings left by many of the earliest animals with skeletons.","words":["SMALL","SHELLY","FOSSILS"],"tokens":["Small"," ","shelly"," ","fossils"]},{"name":"Phylum","def":"One of the largest groups of animals, sharing one basic body plan.","clue":"One of the largest groups of animals, sharing one basic body plan.","words":["PHYLUM"],"tokens":["Phylum"]},{"name":"Hox genes","def":"Genes that tell each part of a developing body what to become.","clue":"Control instructions in DNA that tell each part of a developing body what to become.","words":["HOX","GENES"],"tokens":["Hox"," ","genes"]},{"name":"Exoskeleton","def":"Hard outer covering that supports and protects an animal’s body.","clue":"Hard outer covering that supports and protects an animal’s body.","words":["EXOSKELETON"],"tokens":["Exoskeleton"]},{"name":"Segment","def":"One of a series of repeated sections that make up an animal’s body.","clue":"One of a series of repeated sections that make up an animal’s body.","words":["SEGMENT"],"tokens":["Segment"]},{"name":"Appendage","def":"Body part that sticks out from the body, such as a leg, antenna, or claw.","clue":"Body part that sticks out from the body, such as a leg, antenna, or claw.","words":["APPENDAGE"],"tokens":["Appendage"]},{"name":"Molting","def":"Shedding an old exoskeleton so that the animal can grow a larger one.","clue":"Climbing out of an old hard outer covering so that the animal can grow a larger one.","words":["MOLTING"],"tokens":["Molting"]},{"name":"Compound eye","def":"Eye made of many tiny lenses, each seeing a small part of the view.","clue":"Organ of sight made of many tiny lenses, each seeing a small part of the view. A fly has two.","words":["COMPOUND","EYE"],"tokens":["Compound"," ","eye"]},{"name":"Disparity","def":"How different the body plans within a group are from one another.","clue":"How different the body plans within a group are from one another.","words":["DISPARITY"],"tokens":["Disparity"]},{"name":"Contingency","def":"Idea that history could have turned out differently if small events had changed.","clue":"Idea that history could have turned out differently if small events had changed.","words":["CONTINGENCY"],"tokens":["Contingency"]},{"name":"Cladistics","def":"Method of grouping organisms by the new features they share.","clue":"Method of grouping organisms by the new features they share.","words":["CLADISTICS"],"tokens":["Cladistics"]},{"name":"Shared derived character","def":"New feature found in a group and its ancestor, but not in other groups.","clue":"New feature found in a group and its ancestor, but not in other groups.","words":["SHARED","DERIVED","CHARACTER"],"tokens":["Shared"," ","derived"," ","character"]},{"name":"Clade","def":"Group made of one ancestor and all of its descendants.","clue":"Group made of one ancestor and all of its descendants.","words":["CLADE"],"tokens":["Clade"]},{"name":"Sister group","def":"The group most closely related to a given group.","clue":"The branch of the family tree most closely related to a given branch.","words":["SISTER","GROUP"],"tokens":["Sister"," ","group"]},{"name":"Cladogram","def":"Branching diagram showing which groups are most closely related.","clue":"Branching diagram showing which groups are most closely related.","words":["CLADOGRAM"],"tokens":["Cladogram"]},{"name":"Crown group","def":"Last common ancestor of a group’s living members, plus all its descendants.","clue":"The last common ancestor of all the living members of a lineage, plus all of its descendants, living or extinct.","words":["CROWN","GROUP"],"tokens":["Crown"," ","group"]},{"name":"Stem group","def":"Extinct relatives closer to a crown group than to any other living group.","clue":"Extinct relatives that are closer to a lineage’s living members than to anything else alive, but lack some of their features.","words":["STEM","GROUP"],"tokens":["Stem"," ","group"]},{"name":"Lobopodian","def":"Extinct worm-like animal with soft, stubby legs; an early relative of arthropods.","clue":"Extinct worm-like animal with soft, stubby legs; an early relative of arthropods.","words":["LOBOPODIAN"],"tokens":["Lobopodian"]},{"name":"Radiodont","def":"Extinct swimming animal with grasping front limbs; a close relative of arthropods.","clue":"Extinct swimming animal with grasping front limbs; a close relative of arthropods.","words":["RADIODONT"],"tokens":["Radiodont"]},{"name":"Arms race","def":"Predators and prey evolving ever better attacks and defenses against each other.","clue":"Predators and prey evolving ever better attacks and defenses against each other.","words":["ARMS","RACE"],"tokens":["Arms"," ","race"]}]}],"grids":[{"id":"ch1-g1","ch":1,"idx":1,"size":9,"letters":"TRALAHYTLECTFSISHINOCETPOUAICRTHUNRSZRSENCCETILOYLOTHYHADEOREFDMPSATIAEIIILNERTNL","expect":17,"bonus":["ACNE","ACRE","ACTOR","ACTORS","AERO","AFAR","AFTER","AIRS","ALAS","ALFA","ALOE","ALPHA","ALPS","ALSO","ALTAR","ALTER","ALTERS","ALTO","AMPS","ANIL","ANTE","ANTERIOR","ANTI","ARCH","ARCHER","ARCHES","AREA","AREAS","ARENA","ARENAS","ARES","ARTS","ATLAS","CAFE","CAFES","CALF","CARE","CART","CARTE","CARTER","CARTON","CATE","CATER","CATERS","CHEAT","CHEATED","CHEF","CHEFS","CHEST","CHESTNUT","CHUTE","CLEAN","CLEANER","CLEANS","CLONE","CLONES","CLOT","CLOTH","CLOTHES","COIN","COLE","COLES","COLOR","CONCERT","CONCRETE","CONE","CONES","CONEY","CONTE","CONTEST","COOLED","COOLER","COOLEST","CORES","CORSET","CRAFT","CRAFTS","CRATE","CRATER","CRATERS","CRATES","CREST","CROP","CROPS","CROUCH","CRUNCH","CRUSH","CRUSTY","CUPS","CUTE","CUTS","CUTTER","CUTTERS","DAHL","DAMP","DATE","DATES","DEAF","DEAL","DEALS","DEAN","DEANS","DEAR","DEARLY","DEER","DEFEAT","DEFER","DEFY","DELETE","DELI","DENT","DESPAIR","DETER","DETERIORATE","DETERIORATED","DIET","DINE","DOES","DOSE","DYER","DYES","EARL","EARTHY","EASE","EASED","EATEN","EATER","EERIE","ENCORE","ENTER","ENTERS","ENTIRE","ERAS","ERECT","ESTER","ETHER","EYED","EYES","FACE","FACET","FACT","FACTOR","FACTORS","FAIR","FAIRLY","FAITH","FALSE","FARCE","FARE","FARTHER","FARTHEST","FASHION","FAST","FASTER","FATE","FATED","FATES","FEAR","FEAT","FEED","FEEL","FEET","FETAL","FETCH","FILE","FILED","FINE","FINED","FLARE","FLASH","FLASHY","FLAT","HADES","HAIL","HAILS","HAIR","HAIRS","HALO","HALT","HARE","HART","HAST","HASTE","HASTY","HEAR","HEART","HEARTED","HEAT","HEATED","HECTARE","HECTOR","HEED","HEEL","HEIR","HERE","HERES","HERESY","HERO","HEROES","HEROIC","HEROINE","HERON","HERS","HIPS","HIPSTER","HITS","HITTER","HITTERS","HOIST","HONE","HONEST","HONESTY","HONEY","HOPS","HORN","HORNET","HORNETS","HORSE","HOST","HOUR","HOURS","HOUSE","HUNCH","HUNT","HUNTER","HUNTERS","HUNTS","HURST","HURT","HURTS","HUSH","HUTS","ICON","IDEA","IMPLANT","IMPLANTED","INERT","INLET","IRONY","LACE","LADS","LADY","LAIR","LAMP","LAMPS","LANE","LAPS","LAPSE","LASER","LASERS","LASH","LAST","LATELY","LATER","LATEST","LEAD","LEADS","LEAF","LEAFY","LEAN","LEANS","LEAR","LEFT","LENT","LEST","LETS","LETTER","LETTERS","LETTUCE","LIAR","LIARS","LIED","LIEN","LIFT","LIMA","LIMP","LINE","LINEAR","LINED","LIPS","LISP","LOAD","LOADS","LOAN","LOANS","LOCH","LONE","LONER","LOONEY","LOOT","LOOTED","LORE","LOSE","LOSER","LOST","MADE","MAIL","MAILS","MAPS","NADA","NASAL","NEAR","NEARLY","NEAT","NECTAR","NEST","NETS","NOIR","NOISE","NOISY","NORTH","NORTHERN","NOTCH","NOTE","NOTES","NOUN","NURSE","NUTS","OLDS","ONCE","ONES","ONLY","ORCS","ORIENT","ORIENTED","ORIOLES","OTHER","OTHERS","OUCH","OUNCE","OUNCES","OURS","OUTER","OUTS","OUTSET","OYSTER","PADS","PAIR","PAIRS","PALS","PALSY","PHASE","PHASED","PIOUS","PITS","PLANET","PLANS","PLANT","PLANTED","PLANTER","PLAT","PLATED","PLATES","PLATOON","POISE","PORCH","PORE","PORES","PORT","PORTS","POSH","POST","POUCH","POUR","POURS","PUNCH","PUNCHES","PUNT","PUNTER","PUTS","PUTT","RACE","RAFT","RAFTERS","RAIL","RANT","RARE","RATE","RATED","RATES","RATIO","READ","READS","READY","REAL","REALISE","REALISED","REAR","RECON","RECTOR","REED","REEF","REEL","REFINE","REFINED","REFS","REITERATE","REITERATED","RELOAD","RELY","RENAL","RENT","RENTAL","RENTALS","RENTED","RENTS","RESIST","REST","RETIRE","RETRACT","RETREAT","RETREATED","RETRO","RIOT","RIOTERS","RITE","RITES","ROAD","ROADS","ROAM","RODE","RODEO","RODS","ROLE","ROLES","ROOT","ROOTED","ROSE","ROSTER","ROSY","ROUSE","ROUT","ROUTE","ROUTER","ROUTERS","ROUTES","RUNE","RUSE","RUSH","RUST","RUSTY","SAFE","SAFER","SAIL","SAILOR","SAILORS","SAILS","SALT","SANE","SANTO","SATIRE","SCION","SCORE","SCORES","SCOT","SEAL","SEAT","SEATER","SECRET","SECRETS","SECT","SECTOR","SECTORS","SECTS","SEDAN","SENT","SERA","SETS","SETUP","SHAFT","SHAFTS","SHALT","SHARE","SHARES","SHIP","SHIPS","SHONE","SHOP","SHOPS","SHORE","SHORES","SHORT","SHORTEN","SHORTS","SHORTY","SHOUT","SHOUTS","SHUN","SISTER","SISTERS","SITE","SITES","SITS","SITTER","SLAM","SLANT","SLAP","SLAPS","SLATE","SLATED","SLATER","SLIM","SLIP","SOAP","SOAPS","SODA","SOLD","SORE","SORES","SORT","SORTS","SOUPS","SOUR","SOURCE","SOURCES","SOUS","SOUTH","SPADE","SPHERE","SPHERES","SPIT","SPITE","SPITS","SPORE","SPORES","SPORT","SPORTS","SPORTY","SPOUSE","SPOUT","SPUN","STENCH","STEREO","STERN","STRAIT","STRAITS","STRENUOUS","STRETCH","STRETCHER","STRETCHES","STUN","STUNT","STUNTS","SUIT","SUITS","SURE","SUSHI","SYNC","SYNTH","TACO","TACT","TAROT","TART","TEAL","TEAR","TEAS","TEASE","TEASED","TECTONIC","TEEN","TEETH","TELE","TENOR","TENS","TENSE","TENUOUS","TESLA","TEST","THEATRE","THEE","THEFT","THEIR","THEN","THERE","THERES","THESIS","THETA","THEY","THORN","THOU","THUS","TIER","TIPS","TIRE","TITAN","TITANS","TOAD","TOES","TOLEDO","TONE","TONER","TONES","TONIC","TONY","TOOL","TOON","TOOT","TOOTH","TORE","TORI","TORO","TORSO","TORT","TOYS","TRACT","TRACTOR","TRACTORS","TRAIL","TRAIT","TRAITOR","TRAITS","TREAD","TREAT","TREATED","TREE","TRENCH","TRENCHES","TREY","TRIO","TROT","TROUT","TROY","TRUST","TRUSTY","TSAR","TUNE","TUNES","UNCLE","UNCLEAN","UNCLES","UNCUT","UNLOAD","UNREST","UPON","UPSET","UPSETS","USER","UTTER","YETI","ZINC"]},{"id":"ch1-g2","ch":1,"idx":2,"size":9,"letters":"NRCSERIHRETOMITCAFMPOINETDLDNSDGIREIROSAOALFFVAGRMNTUNBOBTSAOEBNMUOITHPAREPSEHRYV","expect":13,"bonus":["ABOUT","ABROAD","ABUSE","ACRE","ACRES","ACTED","ACTIN","ACTING","ACTION","ACTIONS","ADOPT","AGAIN","AGAR","AGENDA","AGENDAS","AGENT","AGILE","AIRED","AIRFIELD","AIRING","ALERT","ALIEN","ALIGN","ALTO","ANTE","ARMS","AROMA","ARSON","ARTISAN","ARTIST","ARTISTRY","ARTS","ASPEN","ASSIGN","ATOP","ATTEND","ATTENDS","ATTIC","ATTIRE","BAGS","BARD","BARN","BARNS","BARON","BARONS","BASS","BETA","BOAR","BOARD","BONE","BOSTON","BOTS","BOUT","BOUTS","BRAD","BRAG","BRASS","BROAD","BUFF","BUFFER","BUFFET","BUMP","BUMPER","BUMPS","BUTLER","CADET","CADRE","CALF","CALIF","CATE","CATER","CATERED","CATERING","CENT","CENTER","CENTRE","CENTRES","CHAD","CHAIR","CHALET","CHAR","CHAT","CHATTER","CHATTING","CHIA","CHIT","CITE","CITES","CITIES","CITING","COIN","COME","COMES","COMET","COMING","COOP","COOPER","COPE","COPS","CORN","COSMETIC","COSMOS","CREPT","CRIES","CRIME","CRIMES","CRINGE","CRITERIA","CRITERION","CROP","CROPS","DALE","DAMAGE","DAMS","DART","DARTS","DATE","DELI","DELTA","DERAIL","DETECT","DETECTING","DETER","DIET","DIETER","DIETING","DIFFER","DIFFERENT","DIFFERENTIAL","DIFFERING","DIGIT","DIGITAL","DIME","DINE","DINER","DING","DISARM","DISPOSE","DISPOSING","DISS","DOGS","DOING","DOMAIN","DOME","DOMES","DOMINION","DONATE","DONOR","DONS","DOOM","DOOR","DORM","DORMANT","DOSAGE","DRAB","DRAG","DRAGON","DRAGONS","DRAGS","DRAIN","DRAMA","DRAMAS","ELITE","EMIR","EMIT","EMITTED","EMITTING","ENDS","ENTER","ENTIRE","ENTRIES","ERECT","ERICA","FACE","FACET","FACT","FACTION","FACTIONS","FADE","FAIR","FAIRIES","FATE","FATED","FATEFUL","FATTER","FELINE","FELT","FERAL","FETAL","FETCH","FIFE","FILE","FILED","FLAG","FLAIR","FLARE","FLARED","FLAT","FLATTER","FLATTERED","FLATTERING","FLED","FLING","FLINT","FLIRT","FLUTE","FRACTION","FRACTIONAL","FRACTIONS","FRAGILE","FRAIL","FRAT","FRET","FRIEND","FRIENDS","FRIGATE","FRINGE","FULFIL","GADGET","GAGA","GAGE","GAGS","GAIN","GAIT","GALE","GARB","GASP","GATE","GENIE","GENT","GIANT","GILT","GIRL","GOAL","GOALIE","GOAT","GODS","GONE","GOUT","GRAD","GRADING","GRAM","GRAMS","GRASP","GRASS","GROAN","GROIN","HAIR","HALE","HAST","HASTE","HATE","HATED","HATEFUL","HATER","HATES","HATH","HATING","HATRED","HATS","HEAP","HEIST","HESITANT","HESITATE","HIRE","HIRES","HIRING","HITS","HITTER","HITTING","HONOR","HONORS","HOPE","HOTLINE","HYPE","IDLE","IGNITE","IGNITED","INDIGO","INDOOR","INERT","INERTIA","INITIAL","INITIATE","INITIATED","INITIATION","INTER","INTERIM","INTERIOR","INTERIORS","INTRICATE","IODINE","IONS","IRIS","ITCH","ITEM","ITEMS","LACE","LAIR","LAIRD","LAMA","LATCH","LATENT","LATER","LATERAL","LATTE","LATTER","LATTICE","LEFT","LETTER","LETTERING","LETTING","LIAR","LIED","LIEN","LIFELINE","LIFT","LINE","LINER","LING","LINGER","LINGO","LION","LIONS","LITE","LITER","LITERATE","LITRE","LITTER","LITTERED","LUBE","MAGE","MAGNET","MAGNETISM","MAGS","MAIL","MAILED","MAIN","MALE","MALT","MANA","MANAGE","MANAGER","MANOR","MANS","MARE","MARINE","MARITAL","MARLIN","MARS","MART","MARTIAN","MARTIN","MASON","MASONS","MASS","MASSA","MAST","MATE","MATES","MATH","MATS","MENTOR","MERCER","MERIT","METER","METRIC","METRO","MIND","MINDS","MINE","MINER","MINERAL","MINI","MINION","MINIONS","MINT","MISS","MITE","MITES","MITT","MOAN","MOANS","MOAT","MODI","MODS","MOIRA","MONO","MONOGRAM","MONS","MONTAGE","MONTE","MOOD","MOODS","MOON","MOONS","MOOR","MOOSE","MOOT","MORA","MORE","MORN","MORT","MORTGAGE","MOSS","MOTOR","MOUSE","MUSE","NAIL","NAILED","NATAL","NEBULA","NECTAR","NEON","NEONATAL","NERD","NETTED","NEUTRON","NEUTRONS","NITE","NITRATE","NODS","NOIR","NOMAD","NOPE","NORM","NORMAL","NORMS","NOTE","NOTES","NOUN","NOVA","OARS","OASIS","OATH","OATS","OBTUSE","ODOR","OILED","OMEN","OMIT","OMITTED","ONTO","OOPS","OPEN","OPUS","ORCS","OUTAGE","OUTFIELD","OUTLET","OUTLINE","OUTRAGE","OUTS","PERM","PETAL","PODS","POET","POETRY","POETS","POINT","POINTE","POINTER","POISE","POISON","POISONS","POND","POOR","PORE","PORT","POSE","POSING","POST","POSTMAN","POTS","PUTS","RACE","RACER","RADIO","RADIOS","RAGE","RAGS","RAIL","RAIN","RAMS","RANT","RATE","RATED","RATING","RATIO","RATION","RATIONAL","RATIONALE","RATIONS","RECITE","RECITING","REFUTE","REGAIN","REGAL","REGIME","REGIMES","REGION","REGIONAL","REGIONS","REIGN","REIN","REITERATE","RELATE","RELATING","RELATION","RELATIONAL","RELATIONS","RELIANT","RELIGION","RELIGIONS","REMIND","REMINDS","REMIT","REMOTE","RENT","REPO","REPS","RESIN","RESORT","RETIRE","RETIRES","RETIRING","REUSE","RHEA","RICE","RICH","RIGID","RIGOR","RIMS","RING","RINGER","RISE","RITE","RITES","ROAD","ROADS","ROAM","ROAR","ROARED","ROARING","RODS","ROGER","ROMAN","ROMANO","ROMANS","ROOM","ROOMS","ROOT","ROPE","ROSE","SAGA","SAGE","SANTO","SCOOP","SCOOTER","SCOPE","SCORE","SCORN","SCOT","SEINE","SEMI","SEMIS","SERIAL","SETS","SETTING","SIGN","SIMS","SINE","SING","SINGER","SIRE","SITE","SITES","SITS","SITTER","SITTING","SMART","SMITTEN","SMOG","SNAG","SNAIL","SNARE","SNOOP","SNORT","SNOUT","SOAR","SODA","SOME","SONS","SOON","SOOT","SORE","SORT","SOUPS","SOUS","SPENT","SPONSOR","SPOON","SPOONS","SPORE","SPORT","SPOT","SPOTS","SPOUT","STAT","STATE","STATUE","STOP","STOPS","STOUT","STUB","STUMP","STUMPS","SUMO","SUPER","TACT","TAIL","TAILED","TALE","TART","TASTE","TASTES","TATE","TEMP","TEMPO","TEMPS","TEND","TENDON","TENDONS","TENDS","TENT","THAN","THAT","THEN","THESIS","THETA","THIS","THOU","TIER","TIERED","TIES","TIGER","TILE","TILED","TILT","TIME","TIMER","TIMES","TIMID","TIMING","TING","TINT","TIRE","TIRED","TIRES","TIRING","TITAN","TITANS","TOAST","TOES","TOME","TOMS","TONAL","TONS","TOON","TOPS","TORE","TORN","TOSS","TOTAL","TOTALED","TOTALING","TOTE","TOTS","TOUT","TRADING","TRAIL","TRAILED","TRAIN","TRAM","TRAMS","TRANS","TRANSIT","TREMOR","TREND","TRENDS","TRIAD","TRIAL","TRIES","TRIM","TRIO","TROOP","TROOPS","TROPE","TUBE","TUNE","UPSET","UPSETS"]},{"id":"ch2-g1","ch":2,"idx":1,"size":9,"letters":"ELLOMWPLIMHCETORADOATISNENMUGNSRAHCITOETHERABTPINCULOIROREIAISTPIGEZTTOAHBAKSERMN","expect":12,"bonus":["ACES","ACHE","ACNE","ACRE","ACTIN","ACTING","ACTION","ACTIONS","ACTS","AERO","AGENCIES","AGENT","AGENTS","AGES","AGREE","AGREES","AHEAD","AHEM","AIRPORT","AISLE","ALEC","ALERT","ALERTS","ALSO","AMIN","ANTE","ANTHEM","ANTI","ANTS","AORTIC","APRON","ARABIC","ARCH","ARCHER","ARCHERS","AREA","AREAS","ARENA","ARENAS","ARIEL","ARISE","ARISEN","AROSE","ARSENIC","ARSON","ARTS","ASSENT","ASSET","ATHLETIC","ATOM","ATTIC","AUCTION","AUCTIONS","AURA","AUTO","BACH","BACHELOR","BAIT","BAKE","BAKER","BALE","BARE","BIND","BIOS","BISON","BISTRO","BITS","BOAR","BOIL","BOILER","BOILERS","BOILS","BOLSTER","BORA","BORE","BOSOM","BOSTON","BOTS","CABIN","CAGE","CAGES","CAIN","CAME","CAMEL","CANE","CANES","CANOE","CANOES","CANS","CANT","CARE","CARERS","CARL","CAROL","CATE","CATER","CATS","CEASE","CELL","CENSOR","CENT","CENTRE","CENTRIC","CENTRIST","CENTS","CHAIN","CHANG","CHANGE","CHANGES","CHANT","CHANTING","CHANTS","CHAO","CHAOS","CHAR","CHART","CHARTS","CHASE","CHASING","CHAT","CHATS","CHEAP","CHEMO","CHERISH","CHRISTIE","CHURCH","CITATION","CITE","CITES","CLOT","COLE","COLES","COME","COMES","COMET","COMETS","CRAB","CRANE","CREASE","CRUCIAL","CRUEL","CURE","CURL","CURLS","DANCE","DANCER","DARE","DARN","DIAL","EAGER","EARL","EARN","EARNS","EARS","EARTHS","EASE","EASING","EAST","ECHO","EERIE","EINSTEIN","EITHER","ELITE","ELITES","ENACT","ENAMEL","ENCHANTING","ENRICH","ENTICE","ENTIRE","ENTRANTS","ENTRIES","ERAS","ERASE","ERASING","ERECT","ERICA","EROSION","ESSENCE","ESTATE","ESTER","ETHER","ETHNIC","EURO","EUROS","GAME","GATE","GATES","GEEK","GEEKS","GEESE","GEEZ","GENE","GENES","GENESIS","GENIE","GENRE","GENRES","GENT","GENTS","GESTATION","GETS","GIRO","GOAT","GOATS","GOES","GONE","GORE","GOUT","GREEK","GREEN","GRIN","GRIP","GRIT","GROIN","HABIT","HABITS","HAHA","HALE","HALO","HANG","HANGOUT","HARASS","HARASSING","HARE","HARSH","HARSHER","HART","HAST","HASTE","HATE","HATES","HATING","HATS","HEAD","HEAL","HEAP","HEAR","HEARING","HEARS","HEART","HEARTH","HEARTS","HELLO","HELM","HENS","HERALD","HERITAGE","HERNIA","HERO","HERON","HERS","HIRE","HIRES","HOGAN","HOMAGE","HOME","HULA","INCENSE","INCH","INCITE","INCREASE","INCREASING","INCUR","INEPT","INHABIT","INHALATION","INHALE","INHERIT","INITIAL","INITIALS","INITIATE","INITIATES","INTENT","INTRICATE","IONIC","IONS","ISLE","ISOLATE","ISOLATES","ISOLATION","ITCH","ITEM","KEEN","KERN","LABOR","LABORERS","LACE","LAID","LANCE","LAND","LANE","LATER","LATEST","LATTE","LATTER","LATTICE","LAURA","LAZINESS","LEAN","LEANS","LEAR","LEARN","LEARNER","LEARNS","LEARNT","LEASE","LEASING","LEAST","LEMON","LEMONS","LESS","LESSEN","LEST","LETS","LIAR","LION","LIST","LISTER","LITE","LITER","LITRE","LITRES","LITTER","LOCATE","LOCATING","LOCH","LORE","LOST","LOTS","LURE","MACE","MACH","MACHO","MAGE","MAGNET","MAGNETS","MAID","MAIL","MANE","MANGO","MANIA","MANIAC","MANIC","MANOR","MANS","MANTIS","MANTRA","MARE","MASON","MAST","MASTER","MATCH","MATE","MATES","MATH","MATING","MATS","MESA","MESS","MESSING","META","METHANE","MICE","MICRO","MINA","MINCE","MIND","MINE","MINER","MINERAL","MOAN","MOANS","MOAT","MOIST","MOLE","MOLES","MONARCH","MONASTIC","MONS","MONTE","MORA","MORAL","MORE","MORN","MORT","MORTAL","MORTALS","MOSS","MOST","MOTEL","MOTOR","MOTT","NACHO","NAIL","NAME","NEAR","NEARER","NEARING","NEITHER","NEON","NESS","NEST","NESTING","NETS","NICE","NICER","NICEST","NICHE","NIECE","NITE","NITRO","NOIR","NOPE","NORM","NOSE","NOTE","NOTES","NOTICE","NOTICES","NOTING","OATH","OATS","OCTANE","OGRE","OILERS","OILS","ONES","ONSET","ONSTAGE","ONTO","OPAL","OPEN","OPENER","OPENS","ORAL","ORIENT","OTTER","OTTO","PAID","PANCREAS","PANE","PANIC","PARENT","PARENTING","PARENTS","PENCE","PENCHANT","PENS","PEST","PETS","PIECE","PIER","PIES","PINCH","PINE","PINES","PINT","PINTS","PITCH","PITCHER","PITCHERS","PITS","PLAID","POET","POETS","POINT","POINTE","POINTS","PONG","PONIES","POPE","POPES","PORE","PORES","PORT","POSE","POSING","POSSE","POST","POSTING","POTS","PRENTICE","PRIEST","PRINCE","PRINT","PRINTS","PRIOR","PROG","PROM","PROMO","PROMOTE","PROMOTES","PROMOTING","PRONE","PROP","PROPONENT","PROPONENTS","PROS","PROSE","PROTECT","PROTECTING","PROTECTS","PROTEIN","PROTEINS","PROTON","PROTONS","RACE","RACER","RAID","RAIL","RAIN","RANCH","RANCHER","RANCHERS","RAND","RANSOM","RANT","RANTING","RANTS","RARE","READ","REAL","REAP","REAR","REARING","REASON","RECEIPT","RECENT","RECITAL","RECITE","RECRUIT","RECRUITER","RECRUITS","REES","REGENT","REGENTS","REHAB","REHEARSING","REIN","RELATE","RELATES","RELATION","RENAL","RENT","RENTING","RENTS","RESET","REST","RESTAURANT","RESTAURANTS","RETAIL","RETAILER","RETAILERS","RETAIN","RETAINER","RHEA","RICE","RICH","RIGOR","RING","RINSE","RIOT","RIPE","RISE","RISEN","RITE","RITES","ROACH","ROAM","ROAST","ROBIN","ROGER","ROLE","ROMAN","ROMEO","ROPE","ROPES","ROSE","ROSTER","ROTATE","ROTATES","ROTOR","RUIN","RULE","RULER","RULERS","SANE","SANTO","SARI","SECT","SECTS","SEEN","SEER","SEINE","SEIZE","SELL","SENATE","SENECA","SENIOR","SENT","SEPT","SERENE","SERGE","SERIES","SERMON","SERPENT","SERPENTINE","SETS","SHAH","SHARE","SHARING","SHEA","SHEAR","SHRI","SHRINE","SILO","SINE","SING","SINS","SIRE","SITCOM","SITE","SITES","SITS","SITTER","SLAB","SLAIN","SLATE","SLATER","SLIT","SLOT","SLUR","SNAG","SNARE","SNITCH","SNOUT","SNOW","SOAR","SOIL","SOLACE","SOLAR","SOLE","SOMA","SOME","SONAR","SORE","SORES","SORT","SORTS","STAG","STAGE","STAIN","STALE","STAT","STATE","STATES","STATIC","STATION","STATS","STEIN","STEM","STENCH","STEP","STING","STINT","STIR","STITCH","STOLE","STONE","STOP","STORE","STORES","STORM","STOW","STRICT","STRING","TACO","TACT","TAIL","TAILOR","TAILS","TALE","TAME","TANG","TANGENT","TANGO","TASTE","TASTES","TATE","TELL","TENS","TENT","TENTACLES","TENTH","TENTS","TERM","TEST","TESTING","THAN","THEM","THOU","THRICE","TIER","TIES","TILE","TING","TINIEST","TINS","TINT","TIRE","TIRES","TITAN","TITANS","TOAST","TOASTER","TOES","TOGETHER","TOIL","TOLERANT","TOLL","TOMATO","TOME","TONE","TONER","TONES","TONG","TONGA","TONIC","TONS","TORAH","TORCH","TORE","TORI","TORIES","TORN","TORT","TOSS","TOSSING","TOTAL","TOTALS","TOTE","TOTS","TOUT","TRANS","TRANSIT","TREASON","TRIES","TRIO","TRIP","TROPE","TROPES","TROT","TSAR","ULSTER","WONT","WORE","WORN","WRAP","WREN","WRENCH","WROTE","ZENITH","ZERO","ZEROS","ZEST","ZETA","ZINC"]},{"id":"ch2-g2","ch":2,"idx":2,"size":9,"letters":"CTOPYLVNNHMRRDHAETAEINTIURBLSPSOYPOIUEUSSITOSDFOELACOMBOZAMINIGILKYAFTEBRAUCRCHAA","expect":11,"bonus":["ACHE","ACNE","ACTIN","ACTION","ACTIONS","ACTOR","AERO","AHEM","AISLE","AISLES","ALAN","ALAS","ALERT","ALIAS","ALMA","ALSO","AMAZE","AMAZES","AMIN","AMINO","AMIR","ANIL","ANIMAL","ANIMALS","ANIME","ANTE","ANTI","ARCH","ARCTIC","ASPIRE","ATOM","ATOMIC","ATOMS","ATOP","AVERT","BATCH","BATH","BATHE","BEAN","BEAR","BEAT","BEAU","BEGIN","BENT","BETA","BETH","BIOPIC","BIOS","BISON","BITE","BODE","BOIL","BOOED","BOOM","BOOMS","BOOS","BOOT","BORA","BORE","BOSOM","BOTANIC","BRAID","BRAN","BRAVE","BRENT","BROOM","BROS","CACHE","CAIN","CALIF","CALM","CAME","CAMEL","CAMELS","CAMEO","CANE","CANT","CASE","CASES","CAYMAN","CHASE","CHASED","CHASER","CHAT","CHEAT","CHEMIST","CHEMO","CHERRY","CITE","CITY","COIN","CONE","CONTE","COOP","COPY","CRACK","CRAFT","CRAM","DESERT","DESIRE","DESIST","DIAL","DRIER","DRIES","DRIP","DROP","DUEL","DUES","EASE","EASED","EGOS","ELICIT","ELITE","ELSE","EMIR","EMISSION","EMIT","ENACT","ENAMEL","ENTROPY","ERUPTION","ERUPTIONS","EURO","EUROS","FACT","FACTION","FAIL","FAILS","FAINT","FAITH","FAME","FAMINE","FEUD","FIAT","FICTION","FILE","FILES","FILM","FINAL","FINALE","FINALS","FINE","FINITE","FITCH","FOAM","FOES","FOIL","FOLK","FOOD","FOOL","FRACTION","FRACTIONAL","FRAIL","FRAME","FRAMES","FRAY","FUEL","FUELS","FUSE","FUSED","FUSES","FUSS","FUSSY","GENOMIC","GENT","GENTILE","GENTILES","GONE","HABIT","HALE","HARE","HARP","HART","HATE","HAVE","HAVEN","HEAL","HEALED","HEALS","HEAT","HEIR","HEIST","HERO","HITS","HURT","HYDRO","ICON","INACTION","INCITE","INTIMACY","INTO","INTRO","IONIC","IONS","ISLE","ISLES","ISSUE","ISSUED","ISSUES","ITCH","KALE","KAMI","LAID","LAIR","LAMA","LAME","LANE","LASER","LASS","LAZY","LEAK","LEAKY","LEASE","LEASED","LESION","LESIONS","LESS","LESSON","LESSONS","LIAISON","LIAR","LIFT","LIMA","LIME","LINE","LION","LIONS","LIPID","LITE","LOOSE","LUCK","LUCKY","MACH","MACK","MACON","MAIL","MAILS","MAIN","MALE","MALES","MANE","MANIA","MANIAC","MANIC","MANILA","MARC","MARCH","MASON","MASONRY","MASONS","MASS","MASSE","MAYA","MAZE","MEAL","MEALS","MERRY","MESA","MESS","MESSY","MILE","MILES","MILITANT","MINA","MIND","MINE","MINI","MINIMAL","MINT","MINTS","MISLED","MISS","MISSES","MISSILE","MISSILES","MISSION","MISSY","MIST","MISTY","MISUSE","MISUSED","MITE","MOIRA","MONTE","MONTH","MOON","MOOR","MOOT","MORE","MORN","MORRIS","MORT","MOTH","MOTHER","MOTION","MOTIONS","MOTOR","NAIL","NAILS","NAME","NAMES","NATION","NATIONS","NAVE","NEAR","NEAT","NEURAL","NEUROTIC","NITE","NOISE","NOISES","NOISY","NOSE","NOSES","NOTION","NOTIONS","OCTANE","OILS","OKAY","OMISSION","OMIT","OPTIC","OPTICAL","OPTION","OPTIONS","ORAL","OTHER","PEAS","PERM","PERMISSION","PERRY","PIANO","PIER","PIES","PILE","PILES","PINOT","PINS","PINT","PINTO","PINTS","PISTON","PITA","PITS","PITY","POISON","POOR","PORE","PORES","PORT","PORTION","PORTIONS","PORTS","POTION","POUR","PRELUDE","PREMISE","PREP","PRIMA","PRIMAL","PRIME","PRIMER","PRINT","PRINTS","PRISM","PRISON","PROBE","PROM","PROMISE","PROMISED","PROS","PROTON","PSEUDO","PURE","RACK","RAFT","RAID","RAIL","RAILS","RAIN","RANT","RAVE","RAVEN","REAL","REBOOT","REIN","REINS","REISSUE","REMIND","REMISSION","RENAL","RENT","REPEL","REPS","RESALE","RESIN","RESIST","RIOT","RIPE","RIPS","RISE","ROBE","ROOM","ROOMS","ROOT","SAIL","SAILS","SAINT","SALAAM","SALE","SALES","SALINE","SAME","SANCTION","SANCTIONS","SANE","SEAL","SEALED","SEALS","SEAM","SEAMAN","SEMANTIC","SEMI","SEMIS","SILICA","SILICON","SILICONE","SINS","SIRE","SIREN","SITCOM","SLAIN","SLAM","SLANT","SLAY","SLED","SLIM","SLIME","SLIMY","SLIP","SLIT","SMITH","SMOG","SNIPE","SOAK","SOBER","SOCIAL","SOIL","SOILS","SONIC","SONS","SOON","SOOT","SORE","SORT","SOUPS","SOUR","SOUS","SPED","SPIES","SPIN","SPINS","SPIRE","STOIC","STRIP","STRIPE","STRIPED","STRIPES","STRIPS","SUED","SUES","SUPER","TACO","TACOS","TAIL","TAILS","TALE","TALES","TAME","TEAL","TEAR","TENACITY","THAN","THEIR","THEM","THEN","THERMAL","THESE","THESIS","TIDY","TILE","TILES","TIME","TIMES","TISSUE","TISSUES","TOIL","TOME","TOMS","TONAL","TONE","TONIC","TONS","TOON","TOPIC","TOPICAL","TORAH","TORE","TORI","TORIES","TORN","TORT","TORTOISE","TORY","TOSS","TOUR","TOURISM","TOYS","TRAIT","TRAITS","TREMOR","TRIBE","TRIES","TRIM","TRIO","TRIP","TRIPS","TROOP","TROPICAL","TROT","TRUE","TYPICAL","TYPO","TYPOS","USED","USEFUL","USER","USES","VANE","VEAL","VENTRAL","VERA","VERB","YACHT","YUAN","YUCK","ZEAL","ZOOS"]},{"id":"ch2-g3","ch":2,"idx":3,"size":9,"letters":"TROPRBTYILTCWSIOZSDUAFCOYNYRENISHTPMOESGAIEKERAGTIRSURCRAOTCEGOTHNEIHTNEMEABSPOAN","expect":12,"bonus":["ACHE","ACRE","ACRES","ACTOR","AERO","AGAR","AGES","AHEM","AIRS","ANGER","ANGST","ANOTHER","ANTE","ARCH","ARCHES","ARCS","ARENA","ARES","ARISE","ARISEN","ARISING","ARREST","ASCOT","ASHES","ATOP","ATTIC","ATTIRE","AURORA","AUTO","BANE","BEAN","BEAR","BEAT","BEATS","BETH","BIOS","BISHOP","BITE","BITES","BONY","BOOS","BOOT","BOOTH","BOOTHS","BOYS","BRIT","CAESAR","CAGE","CAGES","CAIN","CANE","CANES","CANS","CARAT","CARE","CAREER","CARES","CARGO","CARNAGE","CARR","CART","CARTE","CASE","CASING","CENT","CHAIN","CHAINED","CHAINS","CHAIR","CHAIRS","CHAO","CHAOTIC","CHAR","CHARGE","CHARGER","CHARGES","CHARIOT","CHARITIES","CHARITY","CHART","CHASING","CHAT","CHATS","CHERISH","CHIA","CHIP","CHIPS","CHIT","CHOIR","CHOP","CHOPS","CIGAR","CIGARS","CIPHER","CITE","CITES","CITIES","CITY","COHERENT","COPS","COWS","CRANE","CRANES","CRASH","CRASHES","CREASE","CREED","CREPT","CREST","CRIES","CRISIS","CROP","CROPS","CRORE","CRORES","CROW","CROWS","CUES","CULT","CURE","CURED","CURES","DEAF","DEAN","DEANS","DEER","DENSE","DESIGN","DESIGNER","DUCT","DUES","DUNE","DUNES","DUNG","EACH","EAGER","EARN","EASE","EASED","EASING","EAST","EATEN","EATER","EATERS","EATS","ECHO","EDUCATOR","EGGS","EITHER","EMPTY","ENACT","ENTER","ENTERS","ERAS","ERASE","ERASED","ERASING","ERECT","ERRATIC","ESPIONAGE","ETHER","ETHIC","ETHICS","ETHOS","EURO","FACT","FACTOR","FANG","FANGS","FANS","FAULT","FIASCO","FIAT","FIGS","FINE","FINED","FINER","FINES","FINEST","FINS","FISH","FISHER","FISHES","FISHY","FIST","GAIN","GAINED","GAINS","GAIT","GARNET","GARTH","GEAR","GENE","GENERA","GENERIC","GENES","GENESIS","GENOA","GENT","GIST","GOAT","GOATS","GOES","GONE","GORE","GOTHIC","GOTTEN","GRAN","GROUSE","HABIT","HAIR","HAIRS","HARE","HART","HATS","HEIR","HEIRS","HERE","HERES","HERITAGE","HERS","HIPS","HIRE","HIRES","HONE","HONG","HONOR","HONOUR","HOPS","HYPE","HYPER","HYPNOTIC","ICING","IONS","IRIS","ITCH","ITERATION","KEMP","KEPT","KETO","LUNA","LUNG","LUNGS","LURE","LURED","MEAN","MERGE","MERGER","MERGERS","METHANE","NATURE","NATURED","NEAR","NEAT","NEED","NEITHER","NEON","NERD","NEST","NICHE","NICHES","NOIR","NOISE","NOTCH","NOTE","NOTES","NOTICE","NOTICES","NOTICING","OASIS","OATH","OATS","OCTANE","OGRE","ONES","ONTO","OTHER","OTHERS","PERCENT","PERCH","PERISH","PERK","PERKS","PHONE","PHONES","PICS","PIES","PITCH","PITCHER","PITCHERS","PITCHES","PONG","PORT","PRICING","RAGE","RAGES","RAGS","RAIN","RAINED","RAINS","RAISE","RAISED","RAISIN","RAISING","RAISINS","RARE","RARER","RAREST","RASH","RATIO","RATION","RATS","REACH","REACT","REACTOR","REAR","RECITE","REED","REES","REGENT","RENT","RESEARCH","RESENT","RESET","RESIGN","RESIGNED","RESIN","REST","RESTART","REUSE","RHEA","RIBS","RICE","RICH","RICHER","RICHES","RIGS","RIOT","RIOTERS","RIOTS","RISE","RISEN","RISING","RISK","RITE","RITES","RITZ","ROACH","ROAR","ROAST","ROGER","ROGERS","ROGUE","ROGUES","ROUGE","ROUSE","ROWAN","ROWS","RUDE","RUGS","RUNE","RUNG","RUNS","RUSE","SAGA","SAGE","SARI","SATIRE","SCENE","SCENT","SCION","SCOT","SCOTIA","SEARCH","SEAT","SEATS","SECRET","SECT","SECTION","SEED","SEEN","SEER","SENATOR","SENT","SEPT","SERA","SERENE","SHARE","SHARES","SHES","SHIP","SHIRE","SHIRT","SHONE","SHOOT","SHOP","SHOT","SIGN","SIGNATURE","SIGNATURES","SIGNED","SIGNS","SINE","SING","SINGS","SINS","SIRE","SIREN","SITE","SITES","SOON","SOOT","SPHERE","SPHERES","SPICE","SPICER","SPICES","SPIT","SPITE","SPONGE","SPONGES","SPORT","SPOT","STAG","STAGE","STAGGERED","STAIN","STAINED","STAIR","STAIRS","STAR","STARCH","STARE","STARES","STARS","START","STASH","STIR","STITCH","STITCHES","STOIC","STONE","STONES","SURE","SURGE","SURGEON","SWAIN","SWAN","SWANS","SWAT","SYNTH","TACO","TAGS","TANG","TANGO","TANNER","TART","TEAR","TENET","TENOR","THAN","THAT","THEIR","THEIRS","THEM","THEN","THERE","THERES","THESE","THESIS","THETA","THIRTIES","THIS","TIER","TIERS","TIES","TIPS","TIRE","TIRES","TITAN","TOES","TONE","TONER","TONES","TONG","TONGUE","TONGUES","TONNE","TONS","TONY","TOON","TOOT","TOOTH","TOPIC","TOPICS","TOPS","TORT","TOTE","TOTS","TOYS","TRAGIC","TRAIN","TRAINED","TRAINEE","TRAINEES","TRAINER","TRAINS","TRAIT","TRAITS","TRASH","TRASHY","TREK","TRIES","TRIGGER","TRIGGERED","TRIO","TROT","TSAR","TUNA","TUNE","TUNED","TUNES","TUNG","TUNIC","TYPES","URGE","URGENT","URGES","USER","WAIST","WATT","WRIT","ZOOS"]},{"id":"ch3-g1","ch":3,"idx":1,"size":9,"letters":"BWONSONRALAYESXFOCLIRPPIRIMTYGOHLDATNEXTEIBZOICORRECOTOZSNFARNAISYATGENSPSEHEVAKI","expect":13,"bonus":["ABLE","ACID","ACIDIC","ACNE","ACORN","ACRE","ACREAGE","AERO","AFAR","AGAR","AGENT","AGREE","AIRY","AKIN","ALLY","AMID","AMIR","ANNA","ANOTHER","ANTE","AREA","ARENA","ARENAS","ARES","ARID","ARIEL","ARISE","ARISEN","ARISES","AROMA","AROMATIC","ASCENT","ASCOT","AVERAGE","BAIL","BAIT","BALL","BARD","BARE","BARGE","BARON","BEACON","BEACONS","BEAR","BEARER","BEARERS","BEAT","BEET","BERG","BERTH","BILE","BIRTH","BLISS","BOAT","BONE","BOOT","BORA","BORE","BORN","BORNE","CAFE","CAGE","CARE","CAREER","CAREERS","CARERS","CARNAGE","CARR","CARROT","CART","CARTE","CARTEL","CARTER","CARTON","CATE","CENT","COAT","COIN","COMA","CONE","CONFER","CONN","CONNER","CONS","CONTE","CORD","CORN","CORNY","COSY","COZY","CRAFT","CRATE","CREATE","CZAR","DICE","DIET","DIPS","DIRE","DIRT","DISS","DRAB","DRIP","EAGER","EARN","EARNS","EASY","ENCORE","ENTIRE","EPOXY","ERICA","ESSAY","ESSAYS","ETHIC","EVEN","EVER","EXTRA","EYRE","FACE","FANS","FARCE","FARE","FARTHER","FATE","FEAR","FEAT","FEEL","FEET","FERN","FERNS","FERRET","FIAT","FILE","FORD","FRAT","FRET","FRITZ","FROM","FRONT","GARTH","GATE","GAVE","GEAR","GENOA","GENRE","GENT","GENTLY","GILL","GILT","GIRO","GOERS","GORE","GORILLA","GOTHIC","GRAB","GRACE","GRAFT","GRAIL","GRATE","GRAY","GREET","GREY","GRILL","GRIT","GROAN","GROCER","HATE","HAYS","HEAT","HEIR","HELD","HELIX","HELP","HELPER","HELPS","HERE","HERO","HERON","HERS","HIPPO","HIPPY","HIPS","HIRE","HISS","HOPE","HOPES","HOPPER","HOPS","HOTEL","ICON","ICONS","IDLE","INKS","INNER","INNS","INSANE","INTEGRAL","IRIS","KANE","KENT","KERN","LAIR","LARGE","LAWYER","LIAR","LIBERATE","LICE","LILY","LIPS","LISP","LITE","MAID","MICRO","MIDI","MOIRA","MONO","MORA","MORN","NANA","NASCENT","NAVE","NEAR","NEARER","NEAT","NEON","NESS","NEXT","NICE","NOBLE","NOIR","NOMAD","NOMADIC","NORDIC","NORTH","NOSE","NOSES","NOTE","OGRE","OMIT","ONCE","ONES","ONTO","OPEN","OPENS","OPERA","ORAL","ORALLY","ORGAN","ORGANS","ORNATE","OTHER","OTHERS","OXFORD","PENS","PERIL","PESO","PESOS","PHOTO","PHOTON","PHOTONS","PHOTOS","PILE","PLETHORA","POET","POPE","POPES","POPS","PORE","PORES","PRAY","PREP","PRESS","PREY","PROG","PROGENY","PROP","PROPHET","PROPS","PROTON","PROTONS","RABID","RACE","RACER","RADIO","RAFT","RAGE","RAID","RAIL","RALLY","RARE","RARER","RATE","RATIO","RATION","RAZOR","REAR","REBIRTH","REBOOT","REBORN","RECON","RECREATE","REEF","REEL","RELIC","RELIEF","RENT","REOPEN","REPLICA","REPLICATE","REPO","REPS","RETREAT","RETRO","RICE","RIPE","RIPPER","RIPS","RISE","RISEN","RISES","RITE","RITZ","ROAR","ROBE","ROOT","ROPE","ROPES","ROSY","ROTOR","SAFARI","SAFE","SAFER","SANE","SANK","SANTO","SAYS","SCENT","SCORE","SCORER","SCORN","SCOT","SEAS","SEASON","SEAT","SERA","SERGE","SERIAL","SILICA","SILICON","SILICONE","SINE","SINNER","SKIN","SKINNER","SNAG","SNAKE","SNEAK","SNORT","SNOW","SNOWY","SOCIETY","SONATA","SORE","SORT","SPHERE","SPIRIT","SPORE","SPORES","SPOT","SPRAY","SPRITE","SYNTH","TABLE","TABLET","TABLETOP","TABOO","TACO","TANK","TANKER","TANKS","TANNER","TAROT","TART","TASK","TEAS","TERRA","TERRACE","TERRIER","TEXT","THAN","THEE","THEIR","THEORY","THERE","THESIS","THEY","THIEF","THIRD","THIS","THORPE","TILL","TIRE","TIRES","TOAD","TONE","TONER","TONNE","TONS","TONY","TOON","TOOT","TOPPER","TOPS","TORE","TORI","TORN","TORY","TOSS","TRACER","TREAT","TREBLE","TREE","TRIBE","TYNE","TYRE","TYRES","VANE","VANS","VEGAN","VEGANS","VERA","VERGE","WAIT","WALL","WALLY","WARE","WARES","WARP","WARY","WOES","YEAH","YETI","ZINC","ZONE"]},{"id":"ch3-g2","ch":3,"idx":2,"size":9,"letters":"RTCAIDYTEEIAXBRALPOYOZOETYRCEANPIEOXHEGXYRLSCMIOHDGEINRBCEDKNEROEANTAMOFCLAOIOZRI","expect":11,"bonus":["ABORT","ACHE","ACNE","ACTION","AERO","AIRY","ALAN","ALEC","ALOE","ALTER","ALTO","AMEN","AMONG","ANGEL","ANGELIC","ANGELS","ANGER","ANGLE","ANGLES","ANGRY","ANIL","ANTE","ANTI","ARIA","ARID","ARTERY","ATOM","BACH","BACTERIA","BALANCE","BALANCED","BALE","BANCO","BAND","BANE","BEACH","BEAD","BEAN","BEAR","BEARD","BEAT","BEATER","BEES","BEET","BEETLE","BETA","BETRAY","BIRD","BOIL","BOILER","BOILING","BOILS","BONY","BORA","BORE","BRAD","BRAT","BRAY","BREACH","BREACHED","BREAD","BREE","BRIDAL","BRIE","BRIG","BRIM","CALORIE","CANAL","CANE","CANT","CATE","CATER","CENT","CHEMICAL","CHIC","CHICO","CHIME","CHOIR","CINEMA","CITE","CLAN","CLEAN","CLEANED","CLERIC","COLA","COLE","COLES","COLIN","CORY","DALE","DAME","DANG","DANGER","DANK","DARE","DART","DATE","DATED","DATES","DEAL","DEALER","DEAN","DECAL","DECO","DENT","DETAIN","DIABETES","DIRE","DIRT","DIRTY","DRIER","DRIES","DRIP","DROP","EACH","EATER","EBONY","ECHO","ECHOED","EDDY","EDGE","EDGES","EDGY","EELS","EERIE","ELITE","ELITES","ELSE","EMIR","EMOTION","EMOTIONAL","ENDANGER","ENERGY","ERICA","FEEL","FEELING","FEELS","FEES","FENCING","FERN","FERNS","FIRM","FORE","FOREMAN","FORENSIC","FORM","FORMAT","FORMER","FREEING","FREES","FRIES","FRINGE","FRINGES","FROM","GENE","GENERIC","GENIE","GENOME","GIRO","GLEE","GLEN","GLORY","GNOME","GREEN","GREENS","GREET","GRENADE","GREY","GRIP","GRIT","HEAL","HEALER","HEDGE","HEDGES","HEIR","HENCE","HIGH","HIRE","HOBO","HOGAN","HYPE","HYPER","ICED","IGNORE","IMBALANCE","INCH","INMATE","INTAKE","INTO","IONIC","IRONIC","IRONY","ISLE","KANE","KEEN","KNEE","KNEEL","KNEES","LABOR","LACE","LACED","LADY","LANCE","LANCET","LAND","LANDED","LANE","LATER","LEACH","LEAN","LEANED","LIEN","LIES","LINE","LINEMAN","LINEN","LINER","LINES","LING","LINGER","LINK","LION","LITE","LITER","LITERAL","LITERATE","LITRE","LOBE","LORE","LOSE","LOSER","LOSING","LOTION","LOYAL","LOYALTIES","LOYALTY","MADDEN","MADE","MAIN","MAKE","MAKER","MAKES","MANE","MANIC","MANOR","MATE","MEAN","MEEK","MICE","MOAN","MOAT","MONIES","MONK","MORE","MORN","MORNING","MOTION","NACHO","NAME","NATION","NATIONAL","NEON","NERD","NERDY","NINE","NITE","NOIR","NOMAD","NOPE","NORM","NOTE","NOTED","OCEAN","OILS","OMEN","ONCE","ONES","ONTO","OPERA","OPERATE","OPERATES","OPERATOR","ORAL","PEAR","PEAT","PEEL","PEELING","PEER","PETAL","PETER","PIER","PIES","PIETY","PILE","PILES","PILING","PILOT","PITA","PITY","PLAT","PLATES","PLAY","PLAYER","POET","POETRY","PONG","PONY","PORE","PORT","PORTAL","PORTER","PREY","PRIOR","PRIORY","PROS","PROSE","RATE","RATES","RATIO","RATION","REACH","REACHED","READ","READY","REAL","REALTY","RECENT","REEF","REEL","REELING","REELS","REES","REFORM","REFORMATION","REIN","REINS","REITERATE","RELIC","RELICS","RELIEF","RELIES","REMADE","REMAIN","REMAINED","REMAKE","REMOTE","RENAME","REPO","RESET","RESIN","RETIRE","RETIRES","RETREAT","RETRO","RICE","RICH","RIFE","RILEY","RING","RINGER","RINK","RINSE","RIPE","RISE","RISEN","RITE","RITES","ROBE","ROLE","ROLES","ROMAN","ROPE","ROSE","ROTARY","ROTATE","ROYAL","ROYALTIES","ROYALTY","SCOT","SEEING","SEEM","SEEN","SEER","SEINE","SENATE","SERENE","SERGE","SILO","SINE","SING","SINGER","SINGLE","SIRE","SIREN","SLEEP","SLEEPY","SLING","SLIP","SLIT","SLOT","SOLE","SOLITARY","TAKE","TAKEN","TAKER","TAKES","TALE","TAME","TANG","TANGLE","TANK","TANKER","TART","TATE","TAXI","TEACH","TEAL","TEAR","TEDDY","TEES","TELE","TEND","TIER","TIES","TILE","TILES","TIRE","TIRES","TOAD","TOES","TOME","TONAL","TONE","TONED","TORY","TRAY","TREAD","TREAT","TREATY","TREE","TREES","TREY","TRIBE","TRIO","TROPE","TYRE","YANG","YARD","YETI","ZONE","ZONES"]},{"id":"ch4-g1","ch":4,"idx":1,"size":9,"letters":"EMOYRLORCCLETACHOLUARIOKCPALCUNRPUSNLGATLUETOEIIENLMEINCNTNORTSOTAILCACURGGLBREPM","expect":13,"bonus":["ACCUSE","ACNE","ACORN","ACRE","ACRES","ACTION","ACTIONS","ACTOR","ACTS","ACUTE","AERIAL","AGENT","AGILE","ALBINO","ALCOHOL","ALEC","ALERT","ALLOCATE","ALLOCATION","ALLOCATIONS","ALOE","ALPS","ANCIENT","ANIL","ANTE","ANTI","ANTIGEN","ANTS","AORTIC","ARCH","ARCS","ARES","ARIA","ARIEL","ARTS","ATOM","ATOP","AUNT","AUNTIE","AURA","BILL","BITE","BLOC","BRACE","BRAT","CACTUS","CAGE","CAIN","CALIBRE","CALL","CALM","CALMER","CANE","CANINE","CANT","CANTON","CANTOR","CAPE","CARB","CARE","CARES","CARL","CARLIN","CARNAGE","CAROL","CART","CARTE","CARTEL","CARTER","CARTON","CARTS","CATE","CATER","CATS","CELL","CELLAR","CELLULAR","CENT","CHOP","CHOPS","CITE","CLAN","CLANS","CLAP","CLARITY","CLASP","CLAY","CLEAR","CLIENT","CLINIC","CLINICAL","CLONE","CLOT","COAL","COAST","COASTER","COAT","COATS","COCKROACH","COIN","COINAGE","COLA","COLE","COLES","COLIN","COLT","COME","COMES","COMET","COMETS","CONE","CONN","CONTACT","CONTAIN","CONTE","CONTENT","CONTINENT","CONTINENTAL","COOLANT","COOP","COPE","COPS","CORES","CORK","CORN","CORPUS","CORTICAL","CRATE","CRATER","CRATES","CREATE","CREATES","CREATION","CREATIONS","CREEP","CREME","CREOLE","CREST","CROCK","CROP","CROPS","CUES","CUPS","CURE","CURL","CURT","CURTAIN","CUSP","CUTE","CUTEST","CUTIE","CUTS","EAGLE","EARL","EARN","EATER","EATS","ELICIT","EMOTION","ENACT","ENCORE","ENTAIL","ENTICE","EPOCH","ESCAPE","ESTER","EURO","GAIN","GAIT","GALL","GALLON","GATE","GATOR","GAUNTLET","GENT","GIANT","GILL","GILT","GLANCE","GLARE","GLEN","GONE","GUITAR","HOOP","HOOPS","HOPS","ICON","INCITE","INCOME","INCOMES","INITIAL","INITIATE","INLET","INORGANIC","INTACT","INTENT","INTO","INTRO","IONS","ITEM","KART","LACE","LACK","LAIR","LAKH","LANCE","LANE","LAPS","LAPSE","LAST","LATENT","LATER","LATERAL","LATINO","LAUREL","LEAN","LEAR","LEARN","LEARNT","LEES","LEGIT","LEMON","LENIENT","LENT","LEST","LETS","LICE","LIEN","LILAC","LINE","LINEAGE","LINEN","LINN","LITE","LOAN","LOANS","LOCATE","LOCATION","LOCATIONS","LOCATOR","LOCH","LOCK","LOCO","LOCUS","LOCUST","LONE","LOOP","LOOPS","LORE","LOTION","LOYAL","LULL","LUPUS","LURK","MEAL","MEET","MEETS","MELON","MERCER","MERIT","MERLE","MESA","META","METAL","METER","METRO","MOAT","MOLE","MOLES","MOLTEN","MONTAGE","MONTE","MORA","MORE","MORT","MORTAR","MOTEL","MOTION","MOTOR","MULE","MULES","MULLEN","MUSE","MUST","MUSTER","MUTE","NAIL","NAPS","NATURAL","NATURE","NAUTICAL","NEAT","NICE","NINE","NITE","NITRO","NOIR","NOISE","NONE","NOPE","NORM","NOSE","NOTARY","NOTE","NOTES","NUCLEI","NULL","NURTURE","OATS","OCCUPANT","OCCUPANTS","OCTANE","OKAY","ONCE","ONSET","OOPS","OPAL","OPUS","ORCS","ORGAN","ORGANIC","ORNATE","PACE","PACT","PANS","PANT","PANTS","PARLOR","PAROLE","PART","PARTIES","PARTS","PAST","PASTE","PASTEL","PATIO","PATROL","PATRON","PATS","PEAR","PEARL","PEAT","PEER","PELLET","PESO","PEST","PETER","PETIT","PETITE","PETS","PLANS","PLANT","PLANTER","PLANTS","PLASTER","PLEA","PLUM","PLUME","POINT","POINTE","POOH","POOL","POOR","PORK","PORT","PORTAGE","PRINT","PROTEIN","PUCK","PULL","PUNT","PUPS","PURITY","PUTS","RACE","RACER","RACK","RAIN","RARE","RAREST","RATE","RATES","RATIO","RATION","RATIONAL","RATIONS","RATIOS","RATS","REACT","REACTION","REACTIONS","REACTS","REAL","REALM","REAP","REAR","RECAP","RECON","REEL","REES","REIN","REST","RETAIN","RETINA","RIOT","RITE","ROACH","ROAR","ROAST","ROCK","ROLE","ROLES","ROLL","ROMEO","ROPE","ROPES","ROTARY","ROTATE","RUIN","RULE","RULES","RUMOR","RUNE","RUPEE","RUPEES","SANTO","SCAR","SCARCE","SCARE","SCARLET","SCHOLAR","SCHOOL","SCRAP","SCRAPE","SCROLL","SCUM","SEEM","SEER","SEES","SELL","SERA","SERMON","SETS","SETUP","SITE","SITES","SITS","SNAP","SPAN","STAR","STARE","STEEL","STEEP","STEER","STEM","STEP","STRAP","STREET","STREETS","STROLL","STUCK","STUMP","SUCH","SUCTION","SUPER","SUPERB","SUPERCAR","TACK","TACO","TACT","TAIL","TAILOR","TALL","TAPE","TAPER","TATE","TEAL","TEAR","TEES","TELE","TELL","TENOR","TENT","TERM","TEST","TIER","TIES","TILL","TINT","TIRE","TITAN","TITANIC","TITLE","TOES","TOME","TONAL","TONE","TONIC","TONS","TORI","TORN","TORT","TRACER","TRACK","TRAIN","TRAP","TRAY","TREE","TREES","TREY","TRIAL","TRIO","TROLL","TROPE","TROPES","TROT","TRUE","TUCK","TUNA","TURN","UNIT","UNITARY","UNITE","UNITY","UNREAL","UNTIL","UNTRUE","UPON","UPROAR","UPSET","USER","YEAR","YETI"]},{"id":"ch4-g2","ch":4,"idx":2,"size":9,"letters":"PRTTYRAKOLOSOEPONUHRAIDRLIEMCOPOTLACRIOALASISATCCEGBTOBRHASRAINDOIODYDBANGNENAMNH","expect":14,"bonus":["ABORT","ABSTAIN","ACACIA","ACES","ACHING","AGAIN","AGAR","AGES","AIDE","ALAS","ALEC","ALIAS","ALIBI","ALIEN","ALONE","ALTO","AMBITION","ANIL","ANON","ANTI","ANTICS","ANTS","APRON","ARCADE","ARCH","ARCTIC","AREA","AREAS","ARES","ARIA","ARIAS","ARSON","ASCOT","ASIDE","ASTEROID","ATLAS","ATOP","BABA","BAGEL","BAGS","BAIT","BALE","BALL","BALLAST","BAND","BANDAGE","BANDAGES","BANDIT","BANDITS","BARB","BARD","BARE","BARGE","BARGES","BARON","BARS","BASAL","BASALT","BASIC","BASICS","BASIL","BASILICA","BASIS","BASTION","BATCH","BATH","BATHING","BATON","BATS","BAYS","BILL","BILLIE","BIOS","BISON","BISTRO","BITS","BOND","BONE","BORA","BRAD","BRAG","BRAID","BRAIN","BRAT","BRAY","BREACH","BREAD","BRIE","BRIG","BRINE","BRING","CADRE","CAIN","CALIBRE","CALL","CALLS","CARL","CAROL","CARS","CASA","CASE","CASTE","CASTER","CASTLE","CASTLES","CASTOR","CASTS","CHAD","CHAIN","CHAINED","CHAIR","CHAO","CHAOS","CHASE","CHASER","CHIA","CHIN","CHINO","CHOIR","CHOP","CHORD","CHOSE","CIRCA","CLAP","CLOT","COACH","COACHING","COAL","COAST","COASTER","COCO","COCOA","COOP","COPIED","CRAB","CRIED","CROP","DADA","DADS","DANDY","DARE","DARES","DAYS","DENY","DEPORT","DIARY","DIET","DIETS","DISARM","DOING","DOLCE","DOLE","DONE","DONG","DONOR","DOSE","DOTS","DRAB","DRAG","DRAGS","DRAIN","DREAD","DRIED","DRONE","DROP","EACH","EAST","EASY","EATS","ECHO","ECHOED","ECHOING","ELASTIC","ENDS","ESCALATOR","GAIN","GAIT","GALA","GALACTIC","GALE","GALL","GALLON","GALLOP","GALORE","GALS","GARB","GARDEN","GATOR","GIRO","GONE","GRAB","GRABS","GRAD","GRAIN","GRAY","GREASY","GREATS","HABIT","HABITS","HAIR","HAND","HANDBAG","HANDBAGS","HANDMADE","HANDY","HONDA","HONE","HONED","HONG","HONOR","HOSE","HOST","HOSTED","HOTTER","IDOL","ILLS","INTO","ITCH","ITCHING","KANE","LABS","LACE","LACES","LAGS","LAST","LASTS","LEACH","LEAD","LEADS","LEAP","LEAST","LEGAL","LEGS","LIAISON","LIBS","LICE","LIEN","LIEU","LILAC","LINE","LINK","LION","LIST","LISTS","LOAN","LONE","LORD","LORE","LOST","LOTS","LOTTERY","LOTTO","MADE","MANE","MANY","MAYA","MAYS","MICRO","MITOCHONDRIA","NADA","NEON","NICE","NODE","NODS","NOIR","NONE","NOPE","NORTH","NOSE","NOTARY","NOTICE","OARS","OASIS","OATS","ODOR","OILS","ONION","OPAL","OPERA","ORDER","OTTER","OTTO","PACE","PACERS","PACES","PACT","PAID","PALE","PANE","PANIC","PARLOR","PAST","PASTE","PASTED","PASTOR","PEDRO","PETS","PIED","PIER","PIETY","PLACE","PLACES","PLAIN","PLASTIC","PLASTICS","PLAT","PLEA","PLEAD","PLEADS","PLEAS","PLOT","PLOTS","PLOTTED","POACHING","POLE","POLES","POLICE","POLL","POLLS","POOR","PORCH","PORE","PORT","PORTAGE","PORTAL","PORTALS","PORTS","POST","POSTED","POSTER","POTS","POTTER","POTTERY","PRANK","PREY","PROD","PRONE","PROP","PROS","PROTOTYPE","RABID","RADIANT","RADIO","RADIOS","RAGE","RAGES","RAGS","RAID","RAIDER","RAIN","RANK","RAPID","RATIO","RATION","RATIOS","RATS","RAYS","REACH","REACHING","REACT","READ","READS","READY","REAL","REALIST","REAP","REASON","REASONED","RECAP","REDO","REGAIN","REGAL","REPLACE","REPLICA","REPLICAS","REPO","REPORT","REPORTS","RHINO","RHINOS","RICH","RING","RIOT","ROACH","ROAR","ROARED","ROAST","ROASTED","RODE","RODEO","ROLE","ROLES","ROLL","ROLLS","ROOT","ROPE","ROPER","ROSTER","SABRE","SABRES","SAGA","SAGE","SAID","SAIL","SAILOR","SAILS","SALE","SALES","SALINE","SALON","SALSA","SALT","SALTS","SCALE","SCALP","SCION","SCOOP","SCOT","SCOTCH","SCOTIA","SEAL","SEALS","SEAS","SEAT","SEATS","SERA","SIDE","SILICA","SILL","SITS","SLAB","SLAG","SLAIN","SLICE","SLIT","SOAP","SOAR","SODA","SOIL","SOILS","SONG","SORT","STAG","STAGE","STAGES","STAIN","STALE","STALL","STALLION","STAR","STARE","STARES","STARS","STAY","STAYS","STEP","STEROID","STILL","STOIC","STOLE","STOP","STORE","STORED","STOREY","STORM","STROLL","SYNOD","TABS","TAGS","TALE","TALES","TALL","THIN","THINE","THING","THIRD","THOSE","THRONE","TIDY","TILL","TILT","TOAST","TOASTED","TOASTER","TOIL","TORCH","TORE","TORO","TORPEDO","TORSO","TOTE","TOTS","TREY","TRIAD","TRIED","TRIM","TRIO","TROLL","TROLLS","TROPE","TSAR","TYPED","TYPO","TYRE","YARD","YARDS"]},{"id":"ch5-g1","ch":5,"idx":1,"size":9,"letters":"CLMEIBRACDIOTOHPRTIHANMYOOOLBPEIDOSMARLNRALBGTCADDNYIZEAIEBORTAPRSNGOICSMTFOSSNLG","expect":16,"bonus":["ABLE","ACID","ACROSS","ACTIN","ACTION","ACTIONS","ACTOR","ACTS","ADDING","ADMIRE","ADOBE","ADORN","AERIAL","AIDE","AIDED","AIDES","AIRS","AIRY","ALBA","ALIAS","ALPHA","ALSO","ANEMIA","ANIME","ANTE","ANTI","ANYBODY","ARCADE","ARCADIA","AREA","ARENA","ARIA","ARID","ARIEL","ARISE","ARISEN","ARSENIC","ARSON","ARTERIAL","ARTERIES","ARTS","ASIDE","ATOM","ATOMIC","ATOMS","ATOP","BACTERIA","BACTERIAL","BAIL","BANE","BARTER","BATON","BEAD","BEAN","BEAR","BEGS","BEING","BEINGS","BEST","BITE","BITS","BLADE","BLADES","BLAND","BLEND","BLENDED","BLENDING","BLITZ","BLOOD","BLOOM","BLOOMS","BOAR","BOARD","BOARDED","BOARDING","BODE","BOIL","BOILS","BOLD","BOND","BONDED","BONE","BONY","BOOM","BOOMS","BOON","BOOS","BOOT","BORN","BOSOM","BOSS","BOYHOOD","BRACE","BRACING","BRAD","BRAID","BRAIDED","BRAIN","BRAINS","BRAN","BRAND","BRANDED","BRANDING","BRAT","CABLE","CADRE","CAESAR","CAIN","CALENDAR","CANDIES","CANDLE","CANE","CANINE","CAPE","CARAT","CARB","CARBON","CARE","CARING","CARL","CARP","CARPET","CARR","CARROT","CARS","CART","CARTE","CARTER","CARTS","CASE","CASING","CASINO","CASINOS","CATE","CATER","CATERING","CATERS","CATS","CEASE","CEASED","CITY","CLAD","CLAN","CLEAN","CLONE","CLOT","CRAB","CRADLE","CRANE","CRATE","CRATER","CRATERS","CRIB","CROP","CROSS","DALE","DARE","DARN","DART","DEAD","DEAL","DEALER","DEAN","DEAR","DEDICATE","DENIAL","DESIRE","DIAL","DIALS","DIAPER","DIAPERS","DICE","DIED","DIES","DIME","DINE","DINER","DING","DIRE","DIRECT","DIRT","DISARM","DISTRACT","DOGS","DOOM","DOOR","DORY","DRAIN","EARL","EARS","EASE","EASED","EASING","EAST","EBONY","EDICT","EGOS","ELDEST","EMIR","EMOTION","ENACT","ENDED","ENDING","ENDINGS","ENTAIL","ERAS","ERASE","ERASED","ERASING","ERICA","FOSSILS","FRAT","FRET","FRIAR","FRIED","FRIES","FRINGE","FRINGES","GEAR","GIRO","GONE","GOOD","GOON","GOONS","HAIL","HATE","HOLD","HOME","HOMELAND","HOMER","HONE","HOOD","HOODIE","HOOP","HYDRA","HYMN","IDEA","IDEAL","IDLE","IDOL","IDOLS","INDICATE","INDIE","INDIES","INDIRECT","INDOOR","INFO","INTO","IONS","IRIS","IRONIC","IRONS","IRONY","ITEM","LACE","LADEN","LADIES","LADY","LAID","LAIR","LAIRD","LAND","LANDED","LANDING","LANDINGS","LANE","LATER","LEAN","LEAP","LEMON","LEND","LENDING","LENT","LIABLE","LIBS","LIME","LIMO","LION","LIONS","LOAD","LOADED","LOAN","LONE","LONER","LOOM","LOOMS","LOOP","LOOT","LOTION","LYRIC","LYRICS","MEAN","MEANT","MEAT","MENACE","MENACING","MEND","META","MIDI","MIDLAND","MILD","MILO","MINA","MIND","MINDED","MINDING","MINE","MINER","MINERAL","MINERALS","MINT","MOAN","MOAT","MONO","MONTE","MOOD","MOODY","MOOR","MOOT","MORA","MORPH","MORT","MORTAR","MOTION","MOTOR","NAIL","NEAR","NEAT","NERD","NERDY","NEST","NICE","NICER","NINE","NITRO","NITROGEN","NODDING","NODE","NODES","NOIR","NOMINAL","NOON","NOSE","NOSED","NOTABLE","NOTE","ODOR","OILS","OMEN","ONES","ONION","ONLY","ONTO","ORCS","PACE","PACERS","PACING","PACT","PAID","PAIN","PAINS","PAIR","PAIRS","PANE","PANEL","PANT","PARIS","PARODY","PARR","PARROT","PARSONS","PART","PARTS","PAST","PATIO","PEAR","PEARS","PEAS","PEAT","PENAL","PENDING","PERM","PERSON","PERSONS","PETAL","PHANTOM","PHONE","PHOTO","PHOTON","PLACE","PLACID","PLACING","PLAID","PLAIN","PLAINS","PLEA","POOH","POOL","POOLS","POOR","PORT","PRAISE","PRAISED","PRECISE","PRICE","PRIDE","PRIEST","PRISON","PRISONS","PROD","PROM","PROMO","PROMOS","PROS","RABID","RACE","RACER","RACERS","RACING","RADICAL","RAID","RAIDED","RAIN","RAINED","RAINS","RAISE","RAISED","RALPH","RAND","RATE","REACT","REAP","REASON","REASONED","REASONS","RECAP","REIN","REMIND","REMINDED","REMINDING","REMOTE","RENAL","RENT","REPAID","REPLACE","REPLACING","RETAIN","RETAINED","RETAINS","RHYME","RIBS","RICE","RIDDEN","RIDE","RIDES","RIGS","RING","RINGS","RINSE","RISE","RISEN","RITZ","ROBE","ROBES","RODE","ROOM","ROOMS","ROOT","ROYAL","ROYALS","SAID","SAIL","SAILS","SARI","SATIN","SCION","SEAL","SEDAN","SENSOR","SENSORY","SIDE","SIDED","SINE","SING","SINGS","SINS","SIRE","SITS","SLAIN","SLAY","SLIT","SNORT","SOAR","SODA","SOFT","SOIL","SOILS","SOLAR","SOLD","SOLDIER","SONG","SONGS","SONIC","SONS","SOON","SOOT","SORT","SORTS","STAIR","STIR","STRAIN","STRAINED","STRAINS","STRAP","STRATA","STRICT","STRIDE","STRING","STRINGS","TABLE","TAIL","TAILS","TAPE","TAPER","TAPERING","TART","TEAR","TEARING","TEARS","TEAS","TEASE","TEASED","TEASING","TERM","TINS","TOIL","TOLD","TOMB","TOMBS","TOME","TOMS","TONE","TONER","TOOL","TOOLS","TORO","TRACER","TRACING","TRACT","TRADE","TRADED","TRADES","TRADING","TRAIN","TRAINED","TRAINS","TRAP","TREASON","TREAT","TRIAD","TRIAL","TRIED","TRIES","TRIO","TROOP","TROPHY","TROY","TSAR","YARD","YARN","YIELD","YIELDED","YIELDING"]},{"id":"ch5-g2","ch":5,"idx":2,"size":9,"letters":"CFRLHSMITTADMOYEMCMASTYTSTYGFLPREAHPERNADAPIOSDOBICRRNYTIOANYOTRATRSEGMCBUTECUOSI","expect":16,"bonus":["ABIDE","ABOARD","ABODE","ABORT","ACID","ACNE","ADAPT","AGED","AGES","AIDE","AIDES","AIRS","AIRY","ALAN","ALAS","ALFA","ALPS","ALTO","APART","APATHY","APES","APRON","ARABIC","ARCS","AREA","AREAS","ARES","ARIA","ARIAS","ARID","ARMS","ARMY","AROSE","ARSENIC","ARTS","ASTRAL","ATOM","ATOMS","ATTIRE","AUTO","AUTOS","BAIT","BAND","BANDIT","BANDITS","BANDS","BANE","BANG","BANGS","BANS","BARD","BARE","BARS","BASE","BATES","BATON","BATS","BATTER","BATTERS","BAYS","BIDS","BINGE","BINGO","BINS","BIOS","BITE","BITES","BITS","BITTER","BOAR","BOARD","BOARDING","BODE","BOND","BONDS","BOOING","BOON","BOOS","BOOT","BOOTS","BORA","BORE","BORED","BORN","BOTS","BRAID","BRAIDS","BRAT","BRAY","BRUTE","BURTON","BURY","BUTTE","BUTTER","BUTTON","CABAL","CABARET","CABIN","CABINS","CADET","CADETS","CADRE","CAIN","CANE","CANES","CANS","CANYON","CAPE","CAPES","CARD","CARDS","CARE","CARED","CARES","CARL","CARNEY","CARP","CARPET","CARPETS","CARR","CARROT","CARRY","CARS","CART","CARTE","CARTOON","CARTS","CASA","CASE","CEASE","CENSOR","CIDER","CORN","CORNY","CORY","CRAB","CRANE","CRANES","CRIB","CUES","DAFT","DAMAGE","DAMAGED","DAMAGES","DANDY","DARE","DARES","DARN","DART","DARTS","DATA","DEAR","DEATH","DEATHS","DEPART","DEPARTS","DESTITUTE","DETAIN","DIAL","DIALS","DIAPER","DIARY","DINE","DING","DIRE","DIRT","DITTO","DOOR","DOORS","DOTS","DRAB","DRAFT","DRAIN","DRAINS","DRAMA","DRAMAS","DREARY","EARN","EARNS","EARS","EASE","EAST","EASY","EATS","EDIT","EDITOR","EDITORS","EDITS","EGOS","EMIT","ERAS","ERASE","ESTATE","ESTATES","ESTER","FACT","FARM","FARMS","FAST","FATAL","FEDS","FERN","FLAG","FLAP","FLAPS","FLARE","FLARED","FLARES","FLAT","FRAT","GALA","GALS","GASP","GEAR","GEARS","GESTATION","GOES","GROAN","GYMS","HAIR","HAIRY","HAST","HASTE","HASTY","HATE","HATED","HATER","HATES","HATRED","HATS","HINT","HOLD","HOLDS","HONOR","HONORARY","HORN","HOSE","ICON","IDEA","IDEAS","INSERT","INSERTION","INTO","INTRO","LABOR","LADS","LAID","LAMA","LAND","LANDER","LANDS","LAPS","LAST","LOSE","LOSES","LOTS","MADRAS","MAGE","MALT","MAST","MESA","MESH","META","METAPHOR","METER","METRE","METRES","MIME","MOLDS","MONO","MORA","MORN","MORPH","MORT","MOUSE","MYSTERY","MYTH","MYTHS","NADA","NAPS","NEAR","NODE","NODES","NODS","NOIR","NOTARY","OARS","OBITUARY","OLDS","ONTO","ORANGE","ORANGES","ORCS","OTTER","OTTERS","OTTO","OYSTER","PACING","PADRE","PADRES","PAID","PAIN","PAINS","PAINT","PAIR","PALS","PARA","PARADE","PARADES","PARANOIA","PARANOID","PARR","PARROT","PARRY","PART","PARTED","PARTS","PARTY","PAST","PASTE","PASTED","PASTRY","PATH","PATHS","PATS","PATSY","PEAR","PEAS","PEAT","PEDAL","PEDALS","PEST","PETS","PHASE","PHASED","PHASES","PINOT","PINT","PINTO","PIPE","PIPER","PIPES","PIRACY","PLAID","PLAIN","PLAINS","PLAT","POINT","PORT","PREP","PREPAID","PREY","PRINT","PRIOR","PRIORY","PROG","PROGENY","PROM","PROMO","PROMOS","PROP","PYTHON","RABID","RACING","RADAR","RADIAL","RADIO","RADIOS","RAFT","RAID","RAIDER","RAIDERS","RAIDS","RAIN","RAINS","RAINY","RAND","RANDY","RANG","RANGE","RANGES","RAPS","RARE","RAREST","RATE","RATES","RATIO","RATION","RATIONAL","RATIOS","RATS","RAYS","READ","READING","READINGS","REAP","REAR","REDO","REDS","REFS","REGAL","REPAID","REPAIR","REPRINT","RESCUE","RESET","REST","RETAIN","RIDE","RIDER","RIDERS","RIDES","RIOT","RIOTS","RIPE","RITE","RITES","ROAD","ROAR","ROARED","ROBIN","ROBINS","ROBOT","ROBOTS","RODE","RODS","ROGUE","ROGUES","ROOT","ROOTS","ROSE","ROTARY","ROTATE","ROTATES","ROTATION","ROTATIONAL","SABINE","SAFE","SAFER","SAFEST","SAGE","SAID","SAINT","SALAD","SALARY","SALT","SALTY","SANE","SANG","SARI","SCENARIO","SCENIC","SCORN","SCORPION","SCOT","SEABOARD","SEAT","SECRET","SECRETARY","SECRETION","SEDAN","SEMI","SENIOR","SENIORITY","SERA","SETS","SHAPE","SHAPED","SHIN","SHIP","SHIRT","SHOP","SHORT","SHOT","SHOTS","SLAB","SLAG","SLAIN","SLAM","SLANDER","SLAP","SMOG","SNARE","SOAR","SOLD","SOON","SOOT","SORE","SORT","SOUS","SPADE","SPADES","SPAN","SPAR","SPARE","SPARED","SPARES","SPREAD","SPREADING","STAIN","STAIR","STAIRCASE","STAIRS","STAR","STAT","STATE","STATED","STATES","STATION","STATIONARY","STATUTE","STATUTES","STAY","STEAD","STEM","STEMS","STEP","STIR","STORE","STORED","STRAIN","STRAINS","STRAIT","STRAND","STRANDS","STRAP","STRAPS","STRAY","STRUT","SYSTEM","SYSTEMIC","TAPE","TAPED","TAPER","TAPES","TAPESTRY","TART","TASTE","TASTED","TASTES","TASTY","TATE","TATTOO","TATTOOS","TEAR","TEAS","TEASE","TERTIARY","TEST","TESTED","TESTER","THAT","THIN","THORN","THORPE","THYME","TIDE","TIDES","TIDY","TIES","TIME","TIMES","TIRE","TIRES","TOAD","TOLD","TOMS","TONAL","TOON","TOOT","TORE","TORI","TORN","TORO","TORT","TORY","TOTE","TOTEM","TOTS","TOYS","TRACING","TRADE","TRADES","TRADING","TRAIN","TRAINS","TRAIT","TRAITOR","TRAITORS","TRANS","TRAP","TRAPS","TRAY","TRAYS","TREAD","TREAT","TREATS","TREATY","TREY","TRIBAL","TRIO","TRIP","TROPHY","TROT","TROY","TSAR","TUTOR","TUTORS","TYPO","TYRE","TYRES","USER","UTTER","YEAH","YEAR","YEARS","YEAST"]},{"id":"ch6-g1","ch":6,"idx":1,"size":9,"letters":"DUOROURHTNPGLMOPRLLCMITEOCAAONRASRDMDTGIMSIABEEKCTECRNILLSLMNWOOSOPUYETENHXEHEMGS","expect":15,"bonus":["ACES","ACID","ACNE","ACRE","ACRES","ACROSS","ADORE","AERO","AIMS","AIRING","AIRMEN","AIRS","ALONG","AMEN","AMIN","AMINO","AMIR","ARCS","AREA","AREAS","ARES","ARID","ARIEL","ARISE","ARISEN","ARMING","AROSE","ARTERIES","ARTS","ASCENT","ASSENT","ASSET","ASSETS","ATOM","ATOP","BARD","BARE","BARN","BARON","BARS","BRACE","BRACES","BRAD","BRAID","BRAN","BRIDAL","BRIE","BROW","BROWN","CADET","CADRE","CANOE","CANOES","CARB","CARD","CARE","CARES","CARL","CARNEY","CARP","CARPET","CARPETS","CARR","CARROT","CARROTS","CARS","CART","CATE","CEMENT","CENT","CENTS","CIRCA","CITE","CITES","CLAD","CLAM","CLEMENT","CLOT","CLUE","COAL","COAT","COATED","CODE","COLA","COMING","COMP","CONGRATS","CONTE","COOP","COOPER","COPE","CORAL","CORD","CORES","CORSET","COSMETIC","COSMETICS","COSMIC","COST","COSTA","COSTING","CRAB","CRAM","CREAM","CREAMS","CREASE","CREATING","CREATOR","CREST","CRIES","CROP","CRORE","CRORES","CROSS","CROW","DARE","DARES","DARN","DART","DATE","DELI","DELL","DICE","DIES","DIET","DIETING","DIETS","DIRE","DISARM","DISASTER","DISC","DISEASE","DISS","DISSENT","DISTRICT","DISTRICTS","DOES","DOOM","DOOR","DOSE","DRAB","DRAMA","DREAM","DREAMING","DREAMS","DREAMT","DRESS","DRIES","DROP","EARN","EASE","EASIEST","EAST","EATING","EATS","EELS","EMIR","EMIRATES","EMIT","EMITS","ENEMY","ERICA","ESCROW","ESTEEM","ESTIMATE","ESTIMATES","ESTIMATING","EXPO","GENE","GENESIS","GENETIC","GENETICS","GENT","GENTS","GETS","GILT","GLOOM","GOAL","GOAT","GRAIL","GRAIN","GRAM","GRAMS","GRASS","GRATE","GRIM","GRIME","GRIMES","GRIN","GRIT","GROOM","GROOMING","GROUND","HOLE","HOLED","HOPE","HOPS","HOST","HOSTEL","HOSTESS","HOSTING","HOSTS","HUSTLE","HYMN","IGNITE","ILLS","INTEGRATE","INTEGRATES","INTO","IONS","ISLE","ITEM","ITEMS","KEEL","KETO","KING","KITE","KITS","LACROSSE","LADIES","LAMA","LAMB","LAMBDA","LEGIT","LENT","LESS","LESSER","LEST","LETS","LIAR","LIED","LIME","LIMO","LIMP","LING","LINGO","LION","LIONS","LITE","LITER","LITERS","LOAD","LOCATE","LOCATED","LOGIC","LONG","LONGED","LOOM","LOOMING","LOOP","LOOT","LOOTING","LOST","LOUD","LUMEN","MACE","MACRO","MACS","MAID","MAIL","MAIN","MALT","MANOR","MARC","MARCEL","MARE","MARGE","MARGIN","MARS","MART","MARTIN","MASS","MASSE","MAST","MASTER","MASTERS","MATE","MATER","MATES","MATING","MATS","MEAT","MEATS","MEET","MEETS","MELT","MELTING","MELTS","MENTOR","MESA","MESS","META","METEOR","METRIC","METRICS","MIGRATE","MIKE","MILO","MIME","MINI","MINT","MITE","MITES","MOAT","MODAL","MODE","MODEL","MODELS","MONITOR","MONTE","MOOD","MOOR","MOORS","MOOSE","MOOT","MORPH","MOTEL","MULE","MULES","MUSCLE","MUSCLES","MUSK","MUST","NADA","NEMESIS","NESS","NEST","NESTING","NESTS","NETS","NEWEST","NEWT","NEWTON","NICK","NICKEL","NICKS","NITE","NODE","NOTE","NOTED","NOTES","OILED","OILS","OMIT","OPERA","OPUS","ORAL","ORCS","ORIENT","OWES","PEAR","PEAS","PEAT","PERSIST","PERSISTENT","PERSISTS","PESO","PEST","PETS","PLAT","PLATED","PLATONIC","PLOT","PLUM","PLUME","PLUS","POEM","POET","POETS","POLE","POLIO","POLISH","POLITE","POLL","POLLED","POLLS","POLO","POOL","POOR","POOREST","PORE","PORES","PORT","POSE","POSH","POSSE","POST","POSTER","POSTERS","POSTING","POSTMASTER","POSTS","POTS","POUND","POUR","PROD","PROM","PROMO","PROS","PROSE","RACES","RADAR","RAID","RAIL","RAIN","RAISE","RAMS","RARE","RAREST","RATE","RATES","RATING","RATS","REAR","REARING","REMIT","REPO","REPORT","RESIST","RESISTING","RESISTS","RESORT","REST","RESTING","RESTRAIN","RESTRAINT","RESTRICT","RESTRICTS","RETAIL","RETAIN","RETIRING","RICE","RICK","RIGOR","RIMS","RING","RISE","RISEN","RITE","RITES","ROMEO","ROOM","ROOST","ROOSTER","ROOSTERS","ROOT","ROOTING","ROOTS","ROPE","ROPER","ROPES","ROSE","ROSTER","ROSTERS","ROUND","RUMOR","SAIL","SAILOR","SAINT","SAME","SARI","SATIN","SCAM","SCAN","SCAR","SCARE","SCARES","SCARS","SCENE","SCENT","SCENTS","SEAM","SEAMS","SEAS","SEAT","SEATING","SEISMIC","SEMI","SENT","SERA","SERIES","SETS","SEWN","SHOE","SHOP","SHOPS","SILK","SILL","SILO","SIRE","SKELETAL","SKELETON","SKIM","SKIN","SKIRT","SKIRTS","SKIT","SLED","SLEEK","SLOPE","SLUM","SMART","SMARTER","SODA","SOIL","SOLE","SOLO","SOLOS","SOOT","SORE","SORT","STAIN","STAIR","STAR","STARING","STEAM","STEAMING","STEMS","STEP","STEW","STICK","STICKS","STING","STINT","STIR","STOOD","STOOL","STOOP","STOP","STORIES","STOW","STRAIN","STRAIT","STRAITS","STRICT","STRICTLY","STRIKE","STRING","TACO","TAIL","TAILOR","TAINTED","TAME","TARGET","TARGETED","TASTE","TASTING","TEAM","TEAMING","TEAMS","TEAR","TEARING","TEAS","TEASE","TELE","TELEGRAM","TELL","TELLS","TENET","TENETS","TENT","TENTS","THRU","TICK","TICKED","TICKET","TICKLE","TICKLED","TICKS","TIME","TIMELY","TIMER","TIMERS","TIMES","TING","TINGED","TINT","TINTED","TIRING","TOAD","TOES","TOME","TONG","TONIC","TOOL","TORI","TORIES","TORN","TORNADO","TORNADOES","TOUR","TOWN","TRAIL","TRAIN","TRAIT","TRAITS","TRAM","TRAMS","TRICK","TRICKED","TRICKLE","TRICKS","TRIM","TROOP","TROOPER","TROOPERS","TROPE","TROPES","TSAR","ULTIMATE","UNLOAD","UPCOMING","UPLOAD","WENT","WEST","WOES","WORN","WRIST","WRISTS","WROTE"]},{"id":"ch6-g2","ch":6,"idx":2,"size":9,"letters":"NMESCEVIRIGENYDNEATNAGATDPPOHTRLONYASCEHSOBUTALNDIDPOIRLYAFOPARCALRSSLSGHCAMETIDI","expect":12,"bonus":["ACHE","ACNE","ACTED","ADVENT","AGAR","AGENCY","AGENT","AGES","AIDE","AIRED","AIRS","ALAN","ALARM","ALARMS","ALAS","ALEC","ALERT","ALLERGY","ALLY","ALMA","ALPS","ALSO","ALTER","ALTERS","ALTO","ANIME","ANOTHER","ANTE","ANTI","ANTIGEN","APNEA","APPARENT","APPEAR","ARCH","ARENA","ARENAS","ARES","AROUND","ARSON","ASCEND","ASCOT","ASSET","ATOP","AUNT","AUNTY","AUTO","BOAR","BOAT","BODE","BOLT","BOND","BONY","BOON","BOOS","BOOT","BORA","BOTANY","BOUND","BOUNTY","BOUT","CALENDAR","CALENDARS","CALL","CALLED","CALLER","CALLERS","CALLS","CALM","CALMER","CAME","CAMERA","CAMERAS","CAMS","CARE","CARES","CARL","CARS","CASH","CASHED","CEDAR","CELL","CELLAR","CENT","CHANCE","CHANG","CHANGE","CHANGES","CHANT","CHANTING","CHAR","CHARACTERS","CHARGE","CHARGES","CHART","CHAT","CLAD","CLAM","CLAMS","CLAN","CLASH","CLASHED","CLASS","CLAY","CLERGY","CONE","CONES","CONTE","CONTEND","CONTENDS","CONTRA","CRASH","CRASHED","DALTON","DANCE","DANCER","DANCERS","DANG","DARE","DARED","DARES","DART","DAYS","DEAR","DECAL","DECO","DELL","DENIED","DENT","DENTAL","DENY","DERIVE","DIAL","DIARY","DIGS","DISH","DISPOSAL","DISPOSE","DISS","DONUT","DOSE","DOSES","EARL","EARS","EARTHS","EATEN","EATER","EATERS","ECHO","EDDY","EMINENCE","EMIT","ENCHANTING","ENDS","ENGAGE","ENGAGES","ENHANCE","ENHANCED","ENTER","ENTERS","ENTRANCE","ERAS","ESSAY","ETHOS","EVEN","EVER","FADE","FALL","FARE","FARES","FARM","FARMS","FAST","FASTER","FIANCE","FISH","FISHED","FISHER","FOLD","FOLDS","FOSTER","FOSTERS","FRAME","FRAMES","FRANC","FRANCS","FRAY","FRET","GAGA","GAGE","GAIT","GALS","GANG","GAPS","GARAGE","GARAGES","GARTH","GASP","GATE","GATED","GATHER","GATHERS","GEAR","GEARED","GEARS","GENE","GENT","GLAD","GLANCE","GLANCED","GLARE","GRAD","GRADE","GRAN","GRANGE","GRANT","GRANTED","GRANTING","GRASP","GRATE","GRATED","GRAY","GRIT","GROUND","HALL","HALLS","HANG","HANGAR","HARE","HARSH","HART","HATE","HATED","HATER","HATERS","HATH","HATRED","HERS","HIDE","HONE","HONG","IDOL","IDOLS","INTEND","INTENDS","INTER","INTO","ITEM","ITEMS","LACE","LACED","LADDER","LADEN","LADS","LADY","LAGS","LAID","LAIR","LAME","LANCE","LANCET","LAND","LANDER","LANDS","LANE","LANES","LANG","LAPS","LAPSE","LARGE","LARS","LASER","LASH","LASHED","LASS","LAST","LASTS","LAYS","LEND","LENDS","LIDS","LISP","LIST","LISTER","LISTS","LITE","LITER","LITERAL","LITERALLY","LITERS","LOAD","LOAN","LOANS","LOOP","LOOT","LOSE","LOSER","LOSERS","LOSES","LOSS","LOST","MACH","MALL","MARE","MARS","MEAN","MEANING","MEANS","MEANT","MEAT","MESA","MESS","MINA","MINE","MINES","MINT","NANA","NANCY","NEAR","NEAT","NECTAR","NELLY","NELSON","NEVER","NINE","NINTH","NOBODY","NODE","NODS","NOTING","OARS","OASIS","OCTANE","OLDS","ONES","ONTO","OPAL","OPPOSE","OPPOSES","OPPOSITE","OPPOSITES","ORAL","OTHER","OTHERS","PAIN","PAINT","PAIR","PAIRED","PAIRS","PALS","PAPA","PAPER","PARENT","PARENTAL","PARITY","PATIO","PEAR","PODS","POISON","POLAR","POLARITY","POLITE","POLO","POND","PONDER","PONY","POOL","POOLS","POPLAR","POPS","POSE","POSES","POSH","POSSE","POST","POSTER","POSTERS","POSTS","POUND","PUNT","RACED","RACER","RACERS","RADIO","RADIOS","RAGE","RAGES","RAGS","RAID","RAIDER","RAIDERS","RAIDS","RAIN","RAINED","RALLY","RAMS","RANCH","RANCHER","RANCHERS","RANCHO","RAND","RANG","RANGE","RANGES","RANT","RANTING","RAPS","RASH","RATE","RATED","RAYS","REAP","RECALL","RECALLS","RECON","REDO","REDS","REIN","RELY","RENAL","RENT","RENTAL","RENTALS","REPAY","REST","RESTS","RIOT","ROBOT","ROUND","ROUNDER","ROUT","SAID","SALAAM","SALARY","SALE","SALLY","SALT","SALTS","SAND","SANDERS","SANDS","SANDY","SANE","SARI","SCALE","SCALED","SCAR","SCARLET","SCENE","SCENT","SCOT","SEARS","SEAT","SEATED","SEATER","SEEM","SEEMING","SEEN","SEGMENTED","SEMI","SEMINAR","SEMINARS","SENATE","SENT","SERA","SETS","SHARE","SHED","SHEDS","SHELL","SHONE","SHOT","SHRED","SIDE","SILO","SISTERS","SITE","SITES","SITS","SLAG","SLANG","SLAP","SLAPS","SLAY","SLED","SLID","SLIT","SLOT","SNAG","SNARE","SOAR","SOARED","SOFA","SOLAR","SOLD","SOLID","SOLIDS","SOLO","SONAR","SONG","SOON","SOOT","SPAR","SPLIT","SPLITS","SPOT","SPOUT","STEMS","SYNC","TANG","TANGENT","TAPE","TAPED","TAPER","TAPPED","TART","TELL","TELLY","TEND","TENDS","TERM","TERMS","TESLA","THAN","THAT","THEN","THETA","THIS","TIME","TIMES","TING","TINT","TINTED","TOAD","TOBY","TONE","TONES","TONG","TONGA","TONY","TOOL","TOOLS","TOON","TOPS","TORI","TRADE","TRANCE","TRANS","TRANSCEND","TRAY","TRAYS","TRENCH","TREND","TRENDS","TRENDY","TSAR","TYNE","TYPED","UNDER","UNDO","UNTO","UPON","VEIN","VERA","VINE","VINTAGE","YANG"]}]};
+const SHORT = { 1: 'Deep Time', 2: 'Origin of Life', 3: 'Oxygenation', 4: 'Eukaryotes', 5: 'Ediacarans', 6: 'Arthropods' };
+const HELPERS = [
+  { key: 'starts', label: 'Start counts', pct: 0.30, toggle: true },
+  { key: 'counts', label: 'Letter counts', pct: 0.50, toggle: true },
+  { key: 'fade',   label: 'Fade finished', pct: 0.50, toggle: true },
+  { key: 'bank',   label: 'Word bank', pct: 0.65 },
+  { key: 'reveal', label: 'Reveal a word', pct: 0.75 },
+];
+const BONUS_PER_CLUE = 5;     // bonus words needed for each free clue
+const START_FREE_CLUES = 1;   // free clues every grid starts with
+const REVEALS_PER_GRID = 1;
+
+// ---------- sound: everything is synthesized, so there are no audio files ----------
+const SFX = (() => {
+  let ctx = null, master = null, on = true;
+  try { on = localStorage.getItem('nea-word-trace-sound') !== 'off'; } catch (e) {}
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    master = ctx.createGain(); master.gain.value = 0.7;
+    master.connect(comp); comp.connect(ctx.destination);
+  }
+  function tone({ freq, type = 'sine', t = 0, dur = 0.3, vol = 0.2, attack = 0.005, slideTo = null, lp = null }) {
+    const now = ctx.currentTime + t, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, now);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(g);
+    if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; g.connect(f); f.connect(master); }
+    else g.connect(master);
+    o.start(now); o.stop(now + dur + 0.05);
+  }
+  function noise({ t = 0, dur = 0.05, vol = 0.15, freq = 2000, q = 1, sweepTo = null }) {
+    const now = ctx.currentTime + t, len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(freq, now); f.Q.value = q;
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, now + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(now); src.stop(now + dur + 0.02);
+  }
+  const play = fn => (...a) => { if (!on) return; init(); if (!ctx) return; try { fn(...a); } catch (e) {} };
+  const PENT = [0, 2, 4, 7, 9];                       // pentatonic steps, so climbing clicks always sound musical
+  const step = n => PENT[n % 5] + 12 * Math.floor(n / 5);
+  const bell = (f, t, vol, dur) => { tone({ freq: f, t, dur, vol, attack: 0.004 }); tone({ freq: f * 2.76, t, dur: dur * 0.3, vol: vol * 0.18 }); };
+  return {
+    get on() { return on; },
+    set(v) { on = v; try { localStorage.setItem('nea-word-trace-sound', v ? 'on' : 'off'); } catch (e) {} },
+    // a wooden click that climbs in pitch as the word gets longer
+    tick: play(n => {
+      const f = 392 * Math.pow(2, step(Math.min(Math.max(n, 1) - 1, 14)) / 12);
+      tone({ freq: f * 2, slideTo: f, dur: 0.08, vol: 0.3, attack: 0.002 });
+      tone({ freq: f * 3.01, dur: 0.035, vol: 0.05, attack: 0.001, type: 'triangle' });
+      noise({ dur: 0.018, vol: 0.14, freq: 3400, q: 1.4 });
+    }),
+    untick: play(() => { tone({ freq: 320, slideTo: 210, dur: 0.07, vol: 0.14 }); noise({ dur: 0.014, vol: 0.06, freq: 1800 }); }),
+    correct: play(() => { bell(1046.5, 0, 0.16, 0.9); bell(1568, 0.08, 0.13, 0.9); }),
+    term: play(() => { [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, i * 0.08, 0.12, 0.8)); }),
+    fanfare: play(() => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone({ freq: f, t: i * 0.12, dur: 0.35, vol: 0.14, type: 'triangle' }); });
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => { tone({ freq: f, t: 0.55, dur: 1.5, vol: 0.09, type: 'triangle' }); tone({ freq: f * 2, t: 0.55, dur: 1.2, vol: 0.03 }); });
+    }),
+    wrong: play(() => { tone({ freq: 250, slideTo: 150, dur: 0.24, vol: 0.24, type: 'triangle', lp: 900 }); }),
+    already: play(() => { tone({ freq: 520, dur: 0.09, vol: 0.1 }); tone({ freq: 520, t: 0.11, dur: 0.09, vol: 0.08 }); }),
+    bonus: play(() => { tone({ freq: 1760, dur: 0.2, vol: 0.09 }); tone({ freq: 2637, t: 0.06, dur: 0.3, vol: 0.07 }); }),
+    coin: play(() => { tone({ freq: 987.8, dur: 0.09, vol: 0.1, type: 'square', lp: 3200 }); tone({ freq: 1318.5, t: 0.09, dur: 0.45, vol: 0.1, type: 'square', lp: 3200 }); }),
+    unlock: play(() => { [1318.5, 1568, 2093, 2637].forEach((f, i) => tone({ freq: f, t: i * 0.07, dur: 0.35, vol: 0.07 })); }),
+    toggle: play(v => tone({ freq: v ? 660 : 520, slideTo: v ? 990 : 350, dur: 0.09, vol: 0.12 })),
+    click: play(() => { noise({ dur: 0.012, vol: 0.08, freq: 2600 }); tone({ freq: 1500, dur: 0.03, vol: 0.04 }); }),
+    page: play(() => noise({ dur: 0.24, vol: 0.1, freq: 600, sweepTo: 4200, q: 0.8 })),
+    clear: play(() => noise({ dur: 0.15, vol: 0.08, freq: 3200, sweepTo: 500, q: 0.8 })),
+  };
+})();
+
+// ---------- lookups ----------
+const CHAPTER = {}, TERMS = [], SINGLE = {};
+DATA.chapters.forEach(c => {
+  CHAPTER[c.n] = c;
+  c.terms.forEach((t, i) => { t.ch = c.n; t.id = c.n + '.' + i; TERMS.push(t); if (t.words.length === 1) SINGLE[t.words[0]] = t; });
+});
+const GRID = {};
+DATA.grids.forEach(g => { GRID[g.id] = g; });
+const gridsOf = ch => DATA.grids.filter(g => g.ch === ch);
+
+// ---------- solver ----------
+function neighbors(n) {
+  const nb = [];
+  for (let i = 0; i < n * n; i++) {
+    const r = Math.floor(i / n), c = i % n, L = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < n && cc >= 0 && cc < n) L.push(rr * n + cc);
+    }
+    nb.push(L);
+  }
+  return nb;
+}
+// Every route that spells `word`: which tiles can start it, and which tiles any route passes through.
+function routes(letters, nb, word) {
+  const starts = new Set(), cells = new Set(), used = new Array(letters.length).fill(false), path = [];
+  let budget = 200000;
+  function dfs(i, k) {
+    if (--budget < 0) return;
+    if (k === word.length) { starts.add(path[0]); path.forEach(x => cells.add(x)); return; }
+    for (const j of nb[i]) if (!used[j] && letters[j] === word[k]) {
+      used[j] = true; path.push(j); dfs(j, k + 1); path.pop(); used[j] = false;
+    }
+  }
+  for (let s = 0; s < letters.length; s++) if (letters[s] === word[0]) {
+    used[s] = true; path.push(s); dfs(s, 1); path.pop(); used[s] = false;
+  }
+  return { starts, cells };
+}
+function findPath(letters, nb, word) {
+  const used = new Array(letters.length).fill(false), path = [];
+  function dfs(i, k) {
+    if (k === word.length) return true;
+    for (const j of nb[i]) if (!used[j] && letters[j] === word[k]) {
+      used[j] = true; path.push(j);
+      if (dfs(j, k + 1)) return true;
+      used[j] = false; path.pop();
+    }
+    return false;
+  }
+  for (let s = 0; s < letters.length; s++) if (letters[s] === word[0]) {
+    used[s] = true; path.push(s);
+    if (dfs(s, 1)) return path;
+    used[s] = false; path.pop();
+  }
+  return null;
+}
+
+const analysis = {};
+function analyze(g) {
+  if (analysis[g.id]) return analysis[g.id];
+  const nb = neighbors(g.size), letters = g.letters.split(''), info = {};
+  const R = w => (info[w] = info[w] || routes(letters, nb, w));
+  const terms = CHAPTER[g.ch].terms.filter(t => t.words.every(w => R(w).starts.size));
+  const slots = [];
+  terms.forEach(t => t.words.forEach((w, wi) => slots.push({ id: t.id + ':' + wi, term: t, wi, word: w })));
+  const review = Object.keys(SINGLE).filter(w => SINGLE[w].ch !== g.ch && R(w).starts.size);
+  const full = slots.reduce((s, x) => s + x.word.length, 0);
+  return (analysis[g.id] = { nb, letters, info, terms, slots, review, full, bonusSet: new Set(g.bonus || []) });
+}
+
+// ---------- saved progress ----------
+const STORE_KEY = 'nea-word-trace-v2';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+function progress(id) {
+  const p = saved[id] = saved[id] || {};
+  // s: found word slots, r: review terms, c: paid clues, f: free clues, b: bonus words, v: revealed slots, a: helpers used
+  ['s', 'r', 'c', 'f', 'b', 'v'].forEach(k => { p[k] = p[k] || []; });
+  p.a = p.a || {};
+  if (p.stars === undefined) p.stars = null;
+  return p;
+}
+function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) {} }
+
+// ---------- free clues and scoring ----------
+function freeCap(An) { return Math.max(START_FREE_CLUES, Math.ceil(An.terms.length / 2)); }
+function freeEarned(p, An) { return Math.min(START_FREE_CLUES + Math.floor(p.b.length / BONUS_PER_CLUE), freeCap(An)); }
+function freeLeft(p, An) { return Math.max(0, freeEarned(p, An) - p.f.length); }
+function starsFor(p) {
+  if (p.a.counts || p.a.fade || p.a.bank || p.a.reveal) return 1;
+  return p.a.starts ? 2 : 3;
+}
+function scoreOf(g) {
+  const An = analyze(g), p = progress(g.id);
+  let pts = 0;
+  An.slots.forEach(s => {
+    if (!p.s.includes(s.id) || p.v.includes(s.id)) return;
+    pts += s.word.length * (p.c.includes(s.term.id) ? 0.5 : 1);
+  });
+  p.r.forEach(w => { pts += w.length; });
+  if (p.stars) pts += An.full * p.stars / 3;
+  return Math.round(pts);
+}
+const totalScore = () => DATA.grids.reduce((s, g) => s + scoreOf(g), 0);
+const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+// ---------- state ----------
+let cur = null, A = null;
+let path = [], typed = '', dragging = false, moved = false;
+let tileEls = [], flashCells = [], lastFilled = null, revealMode = false, busy = false;
+let helperOn = { starts: false, counts: false, fade: false };
+
+const $ = id => document.getElementById(id);
+const boardEl = $('board'), wrapEl = $('boardWrap'), polyEl = $('poly'), currentEl = $('current'), toastEl = $('toast');
+
+// ---------- routing ----------
+function route() {
+  const h = (location.hash || '').replace('#', '');
+  let g = GRID[h];
+  if (!g) { const m = h.match(/^ch(\d+)$/); if (m && CHAPTER[+m[1]]) g = gridsOf(+m[1])[0]; }
+  openGrid(g || DATA.grids[0]);
+}
+function go(id) { SFX.click(); if (location.hash === '#' + id) route(); else location.hash = id; }
+
+function openGrid(g) {
+  cur = g; A = analyze(g);
+  path = []; typed = ''; flashCells = []; lastFilled = null; revealMode = false;
+  helperOn = { starts: false, counts: false, fade: false };
+  toastEl.textContent = ''; toastEl.className = 'toast';
+  renderNav(); renderBoard(); renderPanel(); updateTrace();
+}
+
+// ---------- rendering ----------
+function renderNav() {
+  const nav = $('chapters'); nav.innerHTML = '';
+  DATA.chapters.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'ch-btn';
+    b.setAttribute('aria-pressed', String(cur.ch === c.n));
+    b.title = c.title;
+    b.innerHTML = `<span class="num">${c.n}</span><span class="ttl">${SHORT[c.n] || c.title}</span>`;
+    b.addEventListener('click', () => go(gridsOf(c.n)[0].id));
+    nav.appendChild(b);
+  });
+  const gs = $('grids'); gs.innerHTML = '<span>Grid</span>';
+  gridsOf(cur.ch).forEach(g => {
+    const b = document.createElement('button'), done = progress(g.id).stars;
+    b.className = 'g-btn' + (done ? ' done' : '');
+    b.textContent = g.idx;
+    b.setAttribute('aria-pressed', String(g.id === cur.id));
+    b.setAttribute('aria-label', `Grid ${g.idx}` + (done ? ', complete' : ''));
+    b.addEventListener('click', () => go(g.id));
+    gs.appendChild(b);
+  });
+  const active = nav.querySelector('[aria-pressed="true"]');
+  if (active) {
+    const l = active.offsetLeft - nav.offsetLeft, r = l + active.offsetWidth;
+    if (l < nav.scrollLeft) nav.scrollLeft = l - 8;
+    else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = r - nav.clientWidth + 8;
+  }
+}
+
+function renderBoard() {
+  boardEl.innerHTML = '';
+  boardEl.style.gridTemplateColumns = `repeat(${cur.size}, 1fr)`;
+  boardEl.style.gridTemplateRows = `repeat(${cur.size}, 1fr)`;
+  tileEls = A.letters.map((ch, i) => {
+    const t = document.createElement('div');
+    t.className = 'tile'; t.dataset.i = i;
+    t.innerHTML = `<span class="cnt"></span><span class="l">${ch}</span><span class="use"></span>`;
+    boardEl.appendChild(t);
+    return t;
+  });
+  updateTiles();
+}
+
+// Helper unlocks, tile numbers and fading all come from the same counts.
+function filledCount() { const p = progress(cur.id); return A.slots.filter(s => p.s.includes(s.id)).length; }
+function need(h) { return Math.ceil(h.pct * A.slots.length); }
+function unlocked(h) { return filledCount() >= need(h); }
+const unlockedKeys = () => HELPERS.filter(unlocked).map(h => h.key);
+function updateTiles() {
+  const p = progress(cur.id), open = A.slots.filter(s => !p.s.includes(s.id)), n = A.letters.length;
+  const starts = new Array(n).fill(0), uses = new Array(n).fill(0);
+  open.forEach(s => { const r = A.info[s.word]; r.starts.forEach(i => starts[i]++); r.cells.forEach(i => uses[i]++); });
+  const on = k => helperOn[k] && unlocked(HELPERS.find(h => h.key === k));
+  tileEls.forEach((t, i) => {
+    t.querySelector('.cnt').textContent = on('starts') && starts[i] ? starts[i] : '';
+    t.querySelector('.use').textContent = on('counts') && uses[i] ? uses[i] : '';
+    t.classList.toggle('faded', on('fade') && uses[i] === 0);
+  });
+  renderHelpers();
+}
+function renderHelpers() {
+  const p = progress(cur.id), row = $('helperRow'); row.innerHTML = '';
+  HELPERS.forEach(h => {
+    const b = document.createElement('button'), ok = unlocked(h);
+    b.className = 'btn';
+    let label = h.label, disabled = !ok;
+    if (h.key === 'reveal' && ok) {
+      if (p.stars || p.v.length >= REVEALS_PER_GRID) { label = p.v.length ? 'Reveal used' : h.label; disabled = true; }
+      else if (revealMode) label = 'Cancel reveal';
+    }
+    b.disabled = disabled;
+    b.innerHTML = esc(label) + (ok ? '' : `<span class="pct">${Math.round(h.pct * 100)}%</span>`);
+    if (h.toggle) b.setAttribute('aria-pressed', String(ok && helperOn[h.key]));
+    if (h.key === 'reveal') b.setAttribute('aria-pressed', String(revealMode));
+    b.addEventListener('click', () => useHelper(h));
+    row.appendChild(b);
+  });
+  const have = filledCount(), next = HELPERS.filter(h => !unlocked(h));
+  if (next.length) {
+    const n = need(next[0]), names = next.filter(h => need(h) === n).map(h => h.label);
+    const left = n - have;
+    $('helperNote').textContent = `Find ${left} more word${left === 1 ? '' : 's'} to unlock ${names.join(' and ')}.`;
+  } else {
+    $('helperNote').textContent = 'All helpers are unlocked.';
+  }
+  const fl = freeLeft(p, A), earned = freeEarned(p, A), cap = freeCap(A);
+  let note = `Free clues: ${fl} available.`;
+  if (earned < cap) {
+    const toNext = BONUS_PER_CLUE - (p.b.length % BONUS_PER_CLUE);
+    note += ` Find ${toNext} more bonus word${toNext === 1 ? '' : 's'} to earn another.`;
+  } else note += ' That’s every free clue this grid gives.';
+  $('freeNote').textContent = note;
+}
+function useHelper(h) {
+  const p = progress(cur.id);
+  if (h.key === 'bank') {
+    if (!p.stars) { p.a.bank = true; persist(); }
+    openBank(); renderPanel(); return;
+  }
+  if (h.key === 'reveal') {
+    revealMode = !revealMode;
+    SFX.toggle(revealMode);
+    if (revealMode) say('Choose a term in the list and press <strong>Reveal</strong> to fill in one of its words. A revealed word earns no points, and the grid can then earn only one star.');
+    renderPanel(); renderHelpers(); return;
+  }
+  helperOn[h.key] = !helperOn[h.key];
+  SFX.toggle(helperOn[h.key]);
+  if (helperOn[h.key] && !p.stars) { p.a[h.key] = true; persist(); }
+  updateTiles(); renderPanel();
+}
+
+function slotsHTML(token) {
+  let h = '';
+  for (const ch of token) if (/[A-Za-z\u00C0-\u017F]/.test(ch)) h += '<span class="slot"></span>';
+  return `<span class="wslots">${h}</span>`;
+}
+function phraseHTML(t, p) {
+  let wi = 0, h = '';
+  t.tokens.forEach(tok => {
+    if (/^[\s\-\u2013]+$/.test(tok)) { h += `<span class="sep${/[\-\u2013]/.test(tok) ? ' dash' : ''}"></span>`; return; }
+    const id = t.id + ':' + wi;
+    h += p.s.includes(id) ? `<span class="wfound${id === lastFilled ? ' just' : ''}">${esc(tok)}</span>` : slotsHTML(tok);
+    wi++;
+  });
+  return `<span class="phrase">${h}</span>`;
+}
+const termDone = (t, p) => t.words.every((w, wi) => p.s.includes(t.id + ':' + wi));
+const cap1 = w => w.charAt(0) + w.slice(1).toLowerCase();
+
+function renderPanel() {
+  const p = progress(cur.id), c = CHAPTER[cur.ch];
+  const filled = filledCount(), total = A.slots.length;
+  const doneTerms = A.terms.filter(t => termDone(t, p)).length;
+  $('panelTitle').textContent = `${c.title}, grid ${cur.idx}`;
+  $('gridScore').innerHTML = `This grid: ${scoreOf(cur)} points` + (p.stars ? `<span class="stars" aria-label="${p.stars} of 3 stars">${starText(p.stars)}</span>` : '');
+  $('totalScore').textContent = totalScore();
+  $('progressTxt').textContent = `${filled} of ${total} words, ${doneTerms} of ${A.terms.length} terms complete`;
+  $('barFill').style.width = (total ? 100 * filled / total : 0) + '%';
+
+  const comp = $('complete'); comp.innerHTML = '';
+  if (p.stars) {
+    const next = gridsOf(cur.ch).find(g => g.idx === cur.idx + 1) || DATA.grids[DATA.grids.indexOf(cur) + 1];
+    const box = document.createElement('div'); box.className = 'complete';
+    const how = p.stars === 3 ? 'with no helpers' : p.stars === 2 ? 'using only Start counts' : 'with helpers';
+    box.innerHTML = `<p>Grid complete ${how}. <span class="stars">${starText(p.stars)}</span></p>`;
+    if (next) {
+      const b = document.createElement('button'); b.className = 'btn primary';
+      b.textContent = next.ch === cur.ch ? `Go to grid ${next.idx}` : `Go to chapter ${next.ch}`;
+      b.addEventListener('click', () => go(next.id));
+      box.appendChild(b);
+    }
+    comp.appendChild(box);
+  }
+
+  const fl = freeLeft(p, A);
+  const groups = [[], [], []];
+  A.terms.forEach(t => groups[Math.min(t.words.length, 3) - 1].push(t));
+  const labels = ['One-word terms', 'Two-word terms', 'Three or more words'];
+  const G = $('groups'); G.innerHTML = '';
+  groups.forEach((list, gi) => {
+    if (!list.length) return;
+    list.sort((a, b) => a.words.join('').length - b.words.join('').length || a.name.localeCompare(b.name));
+    const sec = document.createElement('div'); sec.className = 'group';
+    sec.innerHTML = `<h3>${labels[gi]}</h3>`;
+    const ul = document.createElement('ul'); ul.className = 'terms';
+    list.forEach(t => {
+      const li = document.createElement('li'), done = termDone(t, p);
+      const paid = p.c.includes(t.id), free = p.f.includes(t.id), clued = paid || free;
+      li.className = 'term' + (done ? ' found' : '') + (done && lastFilled && lastFilled.startsWith(t.id + ':') ? ' just' : '');
+      if (done) {
+        li.innerHTML = `<div class="row"><span class="name"></span></div><p class="def"></p>`;
+        li.querySelector('.name').textContent = t.name;
+        li.querySelector('.def').textContent = t.def;
+      } else {
+        const clueBtn = clued ? '' : `<button class="clue-btn" title="${fl ? 'Uses one of your free clues' : 'Costs half of this term’s points'}">${fl ? 'Free clue' : 'Clue'}</button>`;
+        const revBtn = revealMode ? '<button class="reveal-btn">Reveal</button>' : '';
+        li.innerHTML = `<div class="row">${phraseHTML(t, p)}<span class="acts">${clueBtn}${revBtn}</span></div>` +
+          (clued ? `<p class="def"><span class="ctext"></span><span class="half">${free ? 'Free clue' : 'Clue used, half points'}</span></p>` : '');
+        if (clued) li.querySelector('.ctext').textContent = t.clue;
+        else li.querySelector('.clue-btn').addEventListener('click', () => {
+          if (freeLeft(p, A) > 0) p.f.push(t.id); else p.c.push(t.id);
+          persist(); SFX.page(); renderPanel(); renderHelpers();
+        });
+        if (revealMode) li.querySelector('.reveal-btn').addEventListener('click', () => revealTerm(t));
+      }
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul); G.appendChild(sec);
+  });
+
+  const R = $('review'); R.innerHTML = '';
+  if (A.review.length) {
+    const head = document.createElement('div'); head.className = 'panel-head';
+    head.innerHTML = `<h2 class="ttl">Review terms</h2><span class="progress-txt">${p.r.length} of ${A.review.length} found</span>`;
+    R.appendChild(head);
+    const note = document.createElement('p');
+    note.textContent = A.review.length === 1 ? 'One single-word term from another chapter is also hiding in this grid.'
+      : `${A.review.length} single-word terms from other chapters are also hiding in this grid.`;
+    R.appendChild(note);
+    if (p.r.length) {
+      const ul = document.createElement('ul'); ul.className = 'terms'; ul.style.marginTop = '10px';
+      p.r.forEach(w => {
+        const t = SINGLE[w], li = document.createElement('li');
+        li.className = 'term found';
+        li.innerHTML = `<div class="row"><span class="name"></span><span class="chip">Chapter ${t.ch}</span></div><p class="def"></p>`;
+        li.querySelector('.name').textContent = t.name;
+        li.querySelector('.def').textContent = t.def;
+        ul.appendChild(li);
+      });
+      R.appendChild(ul);
+    }
+  }
+
+  const B = $('bonus');
+  B.innerHTML = `<div class="panel-head"><h2 class="ttl">Bonus words</h2><span class="progress-txt">${p.b.length} found</span></div>` +
+    `<p>Any other English word of four or more letters counts. Every ${BONUS_PER_CLUE} bonus words earn a free clue.</p>` +
+    (p.b.length ? `<div class="bwords">${p.b.slice().sort().map(w => `<span>${esc(cap1(w))}</span>`).join('')}</div>` : '');
+
+  $('footNote').textContent = `Chapter ${c.n}’s ${gridsOf(cur.ch).length} grids cover all ${c.terms.length} of its terms.`;
+}
+
+// ---------- trace drawing ----------
+function centers() {
+  const br = boardEl.getBoundingClientRect();
+  return tileEls.map(t => { const r = t.getBoundingClientRect(); return { x: r.left - br.left + r.width / 2, y: r.top - br.top + r.height / 2, w: r.width }; });
+}
+function updateTrace() {
+  const fl = path.length ? [] : flashCells;
+  tileEls.forEach((t, i) => { t.classList.toggle('on', path.includes(i)); t.classList.toggle('fl', fl.includes(i)); });
+  const cs = centers(), shown = path.length ? path : fl;
+  polyEl.setAttribute('points', shown.map(i => `${cs[i].x},${cs[i].y}`).join(' '));
+  if (cs.length) polyEl.setAttribute('stroke-width', Math.max(7, cs[0].w * 0.26));
+  const word = typed || shown.map(i => A.letters[i]).join('');
+  currentEl.classList.toggle('empty', !word);
+  currentEl.classList.toggle('nopath', !!typed && !path.length);
+  currentEl.textContent = word || 'Trace a word';
+  currentEl.style.fontSize = word ? Math.min(24, Math.max(12, currentEl.clientWidth / (word.length * 0.9))) + 'px' : '';
+  // Clear and Check only appear while a tapped or typed word is waiting to be checked
+  $('controls').classList.toggle('idle', !((path.length && !dragging) || typed));
+}
+window.addEventListener('resize', updateTrace);
+
+// ---------- checking ----------
+let flashTimer = null;
+function flash(kind, cells) {
+  flashCells = cells; path = []; typed = '';
+  [boardEl, wrapEl].forEach(el => el.classList.remove('flash-good', 'flash-old', 'flash-bad'));
+  void wrapEl.offsetWidth;
+  boardEl.classList.add('flash-' + kind); wrapEl.classList.add('flash-' + kind);
+  updateTrace();
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => {
+    [boardEl, wrapEl].forEach(el => el.classList.remove('flash-good', 'flash-old', 'flash-bad'));
+    flashCells = []; updateTrace();
+  }, 450);
+}
+function say(html, bad) { toastEl.className = 'toast' + (bad ? ' bad' : ''); toastEl.innerHTML = html; }
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+function tokenOf(t, wi) { const w = t.tokens.filter(x => !/^[\s\-\u2013]+$/.test(x))[wi]; return w.charAt(0).toUpperCase() + w.slice(1); }
+function unlockNote(before) {
+  const fresh = HELPERS.filter(h => unlocked(h) && !before.includes(h.key)).map(h => h.label);
+  return fresh.length ? `<span class="t-unlock">Unlocked: ${fresh.join(' and ')}.</span>` : '';
+}
+function afterFill(p) {
+  const gridDone = A.slots.every(x => p.s.includes(x.id));
+  if (gridDone && !p.stars) p.stars = starsFor(p);
+  persist();
+  return gridDone;
+}
+
+function check() {
+  if (busy) return;
+  const word = path.map(i => A.letters[i]).join(''), cells = path.slice();
+  if (!word) { typed = ''; updateTrace(); return; }
+  if (word.length < 3) { path = []; typed = ''; updateTrace(); return; }
+  const p = progress(cur.id), before = unlockedKeys();
+  const matching = A.slots.filter(s => s.word === word);
+  const open = matching.filter(s => !p.s.includes(s.id));
+  if (open.length) {
+    // A word shared by two terms fills one of them at random; trace it again for the other.
+    const s = open[Math.floor(Math.random() * open.length)];
+    p.s.push(s.id); lastFilled = s.id;
+    const t = s.term, done = termDone(t, p);
+    let msg = done
+      ? `<span class="t-name">${esc(t.name)}${t.words.length > 1 ? '<span class="t-tag">Term complete</span>' : ''}</span>${esc(t.def)}`
+      : `<span class="t-name">${esc(tokenOf(t, s.wi))}</span>One word of a ${t.words.length}-word term.`;
+    if (open.length > 1) msg += ' This word is in another term here too, so trace it again.';
+    const gridDone = afterFill(p), unl = unlockNote(before);
+    say(msg + unl);
+    renderPanel(); renderNav(); updateTiles();
+    flash('good', cells);
+    if (gridDone) SFX.fanfare(); else if (done && t.words.length > 1) SFX.term(); else SFX.correct();
+    if (unl && !gridDone) setTimeout(SFX.unlock, 380);
+    return;
+  }
+  if (A.review.includes(word)) {
+    const t = SINGLE[word];
+    if (p.r.includes(word)) { say(`<span class="t-name">${esc(t.name)}</span>Already found.`); flash('old', cells); SFX.already(); return; }
+    p.r.push(word); persist();
+    say(`<span class="t-name">${esc(t.name)}<span class="t-tag">Review term, chapter ${t.ch}</span></span>${esc(t.def)}`);
+    renderPanel(); flash('good', cells); SFX.correct();
+    return;
+  }
+  if (matching.length) { say(`<span class="t-name">${esc(cap1(word))}</span>Already found.`); flash('old', cells); SFX.already(); return; }
+  if (A.bonusSet.has(word)) {
+    if (p.b.includes(word)) { say(`<span class="t-name">${esc(cap1(word))}</span>Bonus word already found.`); flash('old', cells); SFX.already(); return; }
+    const had = freeEarned(p, A);
+    p.b.push(word); persist();
+    const gained = freeEarned(p, A) > had;
+    let msg = `<span class="t-name">${esc(cap1(word))}<span class="t-tag">Bonus word</span></span>`;
+    if (gained) msg += 'You earned a free clue!';
+    else if (freeEarned(p, A) < freeCap(A)) {
+      const left = BONUS_PER_CLUE - (p.b.length % BONUS_PER_CLUE);
+      msg += `${left} more bonus word${left === 1 ? '' : 's'} for a free clue.`;
+    } else msg += 'Nice find.';
+    say(msg); renderPanel(); renderHelpers(); flash('good', cells);
+    if (gained) SFX.coin(); else SFX.bonus();
+    return;
+  }
+  say(`${esc(word)} isn’t a word in this grid.`, true);
+  flash('bad', cells); SFX.wrong();
+}
+
+// Reveal fills in one word of the chosen term and traces it on the board, letter by letter.
+function revealTerm(t) {
+  const p = progress(cur.id);
+  const wi = t.words.findIndex((w, i) => !p.s.includes(t.id + ':' + i));
+  if (wi < 0 || p.v.length >= REVEALS_PER_GRID) return;
+  const id = t.id + ':' + wi, w = t.words[wi], cells = findPath(A.letters, A.nb, w) || [];
+  const before = unlockedKeys();
+  p.v.push(id); p.s.push(id); p.a.reveal = true; lastFilled = id; revealMode = false;
+  const gridDone = afterFill(p), unl = unlockNote(before);
+  path = []; typed = ''; busy = true;
+  boardEl.classList.add('flash-good');
+  cells.forEach((c, i) => setTimeout(() => { flashCells = cells.slice(0, i + 1); updateTrace(); SFX.tick(i + 1); }, i * 110));
+  setTimeout(() => {
+    busy = false; flash('good', cells);
+    if (gridDone) SFX.fanfare(); else SFX.correct();
+  }, cells.length * 110 + 80);
+  say(`<span class="t-name">${esc(tokenOf(t, wi))}<span class="t-tag">Revealed</span></span>Revealed words earn no points.` + unl);
+  renderPanel(); renderNav(); updateTiles();
+}
+
+// ---------- pointer input ----------
+let geom = null;
+function tileAt(x, y, strict) {
+  if (!geom) geom = centers();
+  const br = boardEl.getBoundingClientRect(), lx = x - br.left, ly = y - br.top;
+  let best = -1, bd = Infinity;
+  geom.forEach((c, i) => { const d = Math.hypot(c.x - lx, c.y - ly); if (d < bd) { bd = d; best = i; } });
+  if (best < 0) return -1;
+  return bd <= geom[best].w * (strict ? 0.42 : 0.72) ? best : -1;
+}
+const adjacent = (a, b) => A.nb[a].includes(b);
+boardEl.addEventListener('pointerdown', e => {
+  if (busy) return;
+  geom = centers();
+  const t = tileAt(e.clientX, e.clientY, false);
+  if (t < 0) return;
+  e.preventDefault(); typed = '';
+  const last = path[path.length - 1];
+  if (path.length && t === last) { check(); return; }
+  if (path.length && adjacent(t, last) && !path.includes(t)) { path.push(t); SFX.tick(path.length); }
+  else if (path.includes(t)) { path = path.slice(0, path.indexOf(t) + 1); SFX.untick(); }
+  else { path = [t]; SFX.tick(1); }
+  dragging = true; moved = false;
+  try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+  updateTrace();
+});
+boardEl.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const t = tileAt(e.clientX, e.clientY, true);
+  if (t < 0) return;
+  const last = path[path.length - 1];
+  if (t === last) return;
+  if (path.length >= 2 && t === path[path.length - 2]) { path.pop(); moved = true; SFX.untick(); updateTrace(); return; }
+  if (adjacent(t, last) && !path.includes(t)) { path.push(t); moved = true; SFX.tick(path.length); updateTrace(); }
+});
+boardEl.addEventListener('pointerup', () => {
+  if (!dragging) return;
+  dragging = false;
+  if (moved && path.length >= 2) check(); else updateTrace();
+});
+boardEl.addEventListener('pointercancel', () => { dragging = false; updateTrace(); });
+
+// ---------- keyboard input ----------
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || busy || document.querySelector('dialog[open]')) return;
+  if (/^[a-z]$/i.test(e.key)) {
+    // typing takes focus off any button, so Enter checks the word instead of pressing that button
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+    typed += e.key.toUpperCase();
+    path = findPath(A.letters, A.nb, typed) || [];
+    if (path.length) SFX.tick(path.length); else SFX.untick();
+    updateTrace(); e.preventDefault();
+  } else if (e.key === 'Backspace' && (typed || path.length)) {
+    if (!typed) typed = path.map(i => A.letters[i]).join('');
+    typed = typed.slice(0, -1);
+    path = typed ? (findPath(A.letters, A.nb, typed) || []) : [];
+    SFX.untick(); updateTrace(); e.preventDefault();
+  } else if (e.key === 'Enter' && (typed || path.length)) {
+    if (typed && !path.length) { say(`${esc(typed)} can’t be traced in this grid.`, true); typed = ''; SFX.wrong(); updateTrace(); }
+    else check();
+    e.preventDefault();
+  } else if (e.key === 'Escape' && (typed || path.length)) { path = []; typed = ''; SFX.clear(); updateTrace(); }
+});
+
+// ---------- dialogs ----------
+document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => { SFX.click(); b.closest('dialog').close(); }));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+function openBank() {
+  SFX.page();
+  const names = TERMS.map(t => t.name).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  const chs = DATA.chapters.map(c => c.n);
+  $('bankNote').textContent = `Every term from chapters ${chs[0]} to ${chs[chs.length - 1]}, in alphabetical order.`;
+  $('bankList').innerHTML = names.map(n => `<li>${esc(n)}</li>`).join('');
+  $('bankDlg').showModal();
+}
+function scoreReport() {
+  const lines = ['NEA Paleontology Word Trace: score report', ''];
+  DATA.chapters.forEach(c => {
+    const gs = gridsOf(c.n), any = gs.some(g => { const p = progress(g.id); return p.s.length || p.r.length || p.b.length; });
+    if (!any) return;
+    lines.push(`Chapter ${c.n}: ${c.title}`);
+    gs.forEach(g => {
+      const p = progress(g.id), An = analyze(g);
+      const status = p.stars ? `complete, ${p.stars} star${p.stars > 1 ? 's' : ''}` : `${An.slots.filter(s => p.s.includes(s.id)).length} of ${An.slots.length} words`;
+      lines.push(`  Grid ${g.idx}: ${scoreOf(g)} points (${status}; ${p.b.length} bonus words)`);
+    });
+  });
+  lines.push('', `Total: ${totalScore()} points`);
+  return lines.join('\n');
+}
+function openScores() {
+  SFX.click();
+  let html = '<tr><th>Grid</th><th>Progress</th><th>Stars</th><th class="num">Points</th></tr>';
+  DATA.chapters.forEach(c => {
+    html += `<tr class="chrow"><td colspan="4">${c.n}. ${esc(c.title)}</td></tr>`;
+    gridsOf(c.n).forEach(g => {
+      const p = progress(g.id), An = analyze(g);
+      const f = An.slots.filter(s => p.s.includes(s.id)).length;
+      html += `<tr><td>Grid ${g.idx}</td><td>${f} of ${An.slots.length} words</td><td><span class="stars">${p.stars ? starText(p.stars) : ''}</span></td><td class="num">${scoreOf(g)}</td></tr>`;
+    });
+  });
+  html += `<tr class="total"><td colspan="3">Total</td><td class="num">${totalScore()}</td></tr>`;
+  $('scoresTable').innerHTML = html;
+  $('copied').textContent = '';
+  $('scoresDlg').showModal();
+}
+$('copyBtn').addEventListener('click', async () => {
+  SFX.click();
+  const text = scoreReport();
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. Paste it into your Classroom assignment.'; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); $('copied').textContent = 'Copied. Paste it into your Classroom assignment.'; }
+    catch (err) { $('copied').textContent = 'Copying didn’t work here; take a screenshot of this table instead.'; }
+    ta.remove();
+  }
+});
+
+// ---------- buttons ----------
+$('clearBtn').addEventListener('click', () => { path = []; typed = ''; SFX.clear(); updateTrace(); });
+$('checkBtn').addEventListener('click', () => {
+  if (typed && !path.length) { say(`${esc(typed)} can’t be traced in this grid.`, true); typed = ''; SFX.wrong(); updateTrace(); return; }
+  check();
+});
+$('scoresBtn').addEventListener('click', openScores);
+$('howtoBtn').addEventListener('click', () => {
+  SFX.click();
+  const box = $('howto'), show = box.hidden;
+  box.hidden = !show; $('howtoBtn').setAttribute('aria-expanded', String(show));
+});
+function renderSoundBtn() {
+  $('soundBtn').textContent = SFX.on ? 'Sound on' : 'Sound off';
+  $('soundBtn').setAttribute('aria-pressed', String(SFX.on));
+}
+$('soundBtn').addEventListener('click', () => { SFX.set(!SFX.on); renderSoundBtn(); SFX.toggle(true); });
+renderSoundBtn();
+try { if (!localStorage.getItem(STORE_KEY)) { $('howto').hidden = false; $('howtoBtn').setAttribute('aria-expanded', 'true'); } } catch (e) {}
+
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
